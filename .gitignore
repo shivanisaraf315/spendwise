@@ -15,6 +15,7 @@ downloads/
 eggs/
 .eggs/
 lib/
+!frontend/src/lib/
 lib64/
 parts/
 sdist/
@@ -207,6 +208,43 @@ cython_debug/
 # .vscode/
 # Temporary file for partial code execution
 tempCodeRunnerFile.py
+
+# Frontend dependencies, output and caches (build/ and dist/ covered above)
+node_modules/
+.vite/
+.vite-temp/
+.turbo/
+.parcel-cache/
+.npm/
+.pnpm-store/
+coverage/
+*.tsbuildinfo
+.eslintcache
+.vercel/
+
+# Local Python environments and caches
+.venv-*/
+venv-*/
+.cache/
+.uv-cache/
+
+# Local configuration and private keys
+.env.*
+!.env.example
+.envrc.local
+.secrets/
+secrets/
+credentials.json
+*-credentials.json
+application_default_credentials.json
+*firebase-adminsdk*.json
+*[Ss]ervice[Aa]ccount*.json
+*service-account*.json
+*service_account*.json
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Ruff stuff:
 .ruff_cache/

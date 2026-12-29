@@ -1,0 +1,18 @@
+from alembic import context
+from app.config import Settings
+from app.infrastructure.database import database_engine, metadata
+
+engine = database_engine(Settings())
+if engine is None:
+    raise RuntimeError("Configure DATABASE_URL before running migrations")
+
+if context.is_offline_mode():
+    context.configure(url=engine.url, target_metadata=metadata, literal_binds=True)
+    with context.begin_transaction():
+        context.run_migrations()
+else:
+    with engine.connect() as connection:
+        context.configure(connection=connection, target_metadata=metadata)
+        with context.begin_transaction():
+            context.run_migrations()
+    engine.dispose()

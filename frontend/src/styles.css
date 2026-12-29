@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-primary: #A3E66D;
+  --color-primary-foreground: #073D30;
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-secondary: var(--secondary);
+  --color-muted-foreground: var(--muted);
+  --color-foreground: var(--text);
+  --color-border: var(--border);
+  --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
+}
+
+:root {
+  --background: #F5F6F5;
+  --card: #FFFFFF;
+  --secondary: #EFF8E9;
+  --text: #092F26;
+  --muted: #6B7280;
+  --border: #E5E7EB;
+  --highlight: #256341;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #101714;
+  --card: #1C2822;
+  --secondary: #294534;
+  --text: #F5F7F5;
+  --muted: #A0ADA5;
+  --border: #33453B;
+  --highlight: #A3E66D;
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  :focus-visible { outline: 3px solid var(--highlight); outline-offset: 2px; }
+  button:enabled { cursor: pointer; }
+  .lucide { width: 19px; height: 19px; flex: none; }
+}
+
+.shell { display: flex; background: var(--background); color: var(--text); min-height: 100dvh; }
+aside, dialog { width: 264px; background: var(--card); color: var(--text); overflow-y: auto; }
+aside { display: none; position: sticky; top: 0; height: 100dvh; flex-direction: column; border-right: 1px solid var(--border); }
+dialog { margin: 0; height: 100dvh; max-height: none; max-width: 90vw; }
+dialog::backdrop { background: #041b15aa; }
+body:has(dialog[open]) { overflow: hidden; }
+nav :is(a, button) {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px;
+  padding: 10px 12px; font-weight: 500; font-size: 14px; border-radius: 9px;
+}
+nav button { color: var(--muted); }
+nav a { background: var(--secondary); color: var(--highlight); font-weight: 700; }
+.eyebrow { text-transform: uppercase; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--highlight); }
+.hero { background: linear-gradient(110deg, #073D30 40%, #105740); color: white; }
+.hero svg { color: #A3E66D; mask-image: linear-gradient(90deg, transparent 20%, black); }
+@media (width >= 48rem) {
+  aside { display: flex; }
+  aside.rail { width: 72px; }
+  .rail :is(.brand, .label) { display: none; }
+}
+@media (48rem <= width < 64rem) {
+  aside { width: 72px; }
+  aside :is(.toggle, .label) { display: none; }
+  aside.rail .brand { display: flex; }
+}
+@media (width < 48rem) {
+  .hero svg { opacity: .35; }
+}

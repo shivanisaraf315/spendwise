@@ -1,0 +1,111 @@
+# SpendWise roadmap
+
+The [PRD](SpendWise_PRD.docx) and [SRS](SpendWise_SRS.pdf) define 44 features. The tables preserve their IDs, priorities and direct dependencies. The delivery phases below are proposed implementation batches, separate from the five product phases. Apply the [approved decisions](DECISIONS.md) throughout.
+
+## Phase 0 — Preparation
+
+The baseline and technical decisions are documented. All 44 features remain in scope.
+
+## Phase 1 — Application foundation
+
+Verified locally with Python 3.13.5 and Node.js 24.24.0. The responsive shell connects to the public FastAPI health route. Light and dark themes, navigation, offline recovery, unit tests, type checks and the production build passed. Alembic configuration is present without schema revisions. No live database, authentication, deployment or financial feature has been verified.
+
+The numbered product batches below retain their original planning labels. The first identity and privacy batch follows the foundation and requires separate approval. No F01–F44 feature is marked complete by the shell.
+
+## Proposed MVP — Phases 1–4
+
+Deliver a manual ledger first. Include the loan, savings, goal and reserve inputs needed by F16, F25 and F28 before building simulations. Capture explicit zero commitments where applicable and distinguish unknown values. A partial implementation does not close a feature. Complete landing-page demo navigation when F42 is available.
+
+### Phase 1 — Identity and privacy
+
+| ID | Feature | PRD priority | Requires |
+| --- | --- | --- | --- |
+| F01 | Landing Page | P0 | None |
+| F02 | User Registration | P0 | F01 |
+| F03 | User Login and Logout | P0 | F02 |
+| F04 | Financial Onboarding | P0 | F03 |
+| F05 | User Profile | P0 | F03 |
+| F43 | Privacy and Account Settings | P0 | F03 |
+| F44 | Account and Data Deletion | P0 | F03, F43 |
+
+### Phase 2 — Manual ledger and commitments
+
+| ID | Feature | PRD priority | Requires |
+| --- | --- | --- | --- |
+| F06 | Account Management | P0 | F03, F04 |
+| F07 | Income Tracking | P0 | F06 |
+| F08 | Expense Tracking | P0 | F06 |
+| F09 | Transaction Management | P0 | F07, F08 |
+| F15 | Loan and EMI Tracking | P0 | F04, F06 |
+| F21 | Savings Management | P0 | F06, F09 |
+| F22 | Financial Goal Management | P0 | F21 |
+| F23 | Emergency Fund Management | P0 | F04, F21 |
+
+### Phase 3 — Dashboard and optional CSV
+
+| ID | Feature | PRD priority | Requires |
+| --- | --- | --- | --- |
+| F16 | Financial Dashboard | P0 | F09, F15 |
+| F11 | Data Cleaning and Validation | P0 | F06 |
+| F12 | Duplicate Detection | P0 | F11 |
+| F13 | Automatic Categorization | P0 | F11 |
+| F10 | Bank Statement Import | P0 | F09, F11, F12, F13 |
+
+### Phase 4 — Simulations and demo
+
+| ID | Feature | PRD priority | Requires |
+| --- | --- | --- | --- |
+| F25 | Intelligent Purchase Simulator | P0 | F15, F21, F22, F23 |
+| F28 | Financial Stress Testing | P0 | F15, F23 |
+| F42 | Demo Mode | P0 | F16, F25, F28 |
+
+## Subsequent releases — Phases 5–7
+
+Expand planning after the core checks pass. Gate Gemini on tool authorization and fallback tests. Require sufficient history and documented backtesting before making forecast claims. Keep Power BI separate and synthetic-only.
+
+### Phase 5 — Planning and explanations
+
+| ID | Feature | PRD priority | Requires |
+| --- | --- | --- | --- |
+| F17 | Income and Expense Analysis | P0 | F09 |
+| F18 | Spending Pattern Analysis | P0 | F09, F13 |
+| F19 | Budget Management | P0 | F09, F13 |
+| F24 | Financial Health Indicators | P0 | F15, F17, F21 |
+| F26 | EMI vs Full Payment Simulator | P0 | F25 |
+| F27 | Affordable Purchase Date Prediction | P0 | F25, F26 |
+| F29 | What-If Scenario Analysis | P0 | F25, F28 |
+| F36 | Explainable AI Financial Assistant | P0 | F03, F25, F28 |
+
+### Phase 6 — Recurring activity and reporting
+
+| ID | Feature | PRD priority | Requires |
+| --- | --- | --- | --- |
+| F14 | Recurring Transaction Tracking | P1 | F09 |
+| F20 | Budget Alerts | P1 | F19 |
+| F38 | Monthly Financial Reports | P1 | F16, F17 |
+| F39 | Historical Financial Comparison | P1 | F17, F38 |
+| F40 | Report Export | P1 | F38 |
+| F41 | Power BI Dashboard | P1 | F38 |
+
+### Phase 7 — Forecasts and notifications
+
+| ID | Feature | PRD priority | Requires |
+| --- | --- | --- | --- |
+| F30 | Expense Forecasting | P1 | F18 |
+| F31 | Cash Flow Forecasting | P1 | F15, F21, F30 |
+| F32 | Predictive Budget Alerts | P1 | F19, F30 |
+| F33 | Financial Risk Detection | P1 | F23, F31 |
+| F34 | Spending Anomaly Detection | P1 | F18 |
+| F35 | Personalized Financial Insights | P1 | F24, F33, F34 |
+| F37 | Notification Center | P1 | F20, F32, F33, F34 |
+
+## Proposed MVP acceptance checks
+
+- [ ] Register, verify, sign in, onboard and sign out with Firebase. Reject invalid tokens and deny cross-owner reads and writes. Test deletion, session revocation and prevention of writes after deletion.
+- [ ] Create, edit and delete manual INR records without importing a file. Reconcile balances against SRS §22 fixtures. A ₹3,000 purchase plus ₹200 interest less a ₹500 linked refund yields ₹2,700 expense. Transfers, savings allocations and card repayments add no duplicate expense. Failed paired transfers roll back.
+- [ ] Map generic CSV headers, preview invalid rows and duplicates, and confirm only accepted rows. Retrying confirmation creates no extra records. Cancel without ledger changes and discard raw uploads.
+- [ ] Reconcile dashboard totals with the ledger on mobile, tablet and desktop in both approved themes. Check Indian grouping, DD/MM/YYYY, keyboard navigation, chart alternatives and empty/error states.
+- [ ] Run purchase and income-loss scenarios against dated fixtures. Verify remaining balances, reserve impact and first shortfall. Block incomplete inputs and compare records before and after to prove simulations make no writes.
+- [ ] Reach a clearly labeled synthetic demo from the landing page. Verify isolation from real records and exercise core workflows with AI unavailable.
+- [ ] Pass financial unit tests, PostgreSQL integration tests and end-to-end journeys. Record performance against the proposed SRS NFR-01 targets of dashboard p95 under 3 seconds at 10 concurrent users with 5,000 transactions each and 5,000 CSV rows within 60 seconds. Report cold starts separately.
+- [ ] Before real-data release, document verified retention, deletion, backup and restore behavior. Review unresolved failures and obtain release approval.

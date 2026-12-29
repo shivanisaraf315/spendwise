@@ -1,10 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { linkWithPopup } from 'firebase/auth'
 import { ArrowRight, Check, Save } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { google } from './firebase'
 import { useSession } from './Session'
 import { amountValid, dateForZone, estimates, formatAmount, message, type AmountKey, type Profile } from './model'
 
@@ -19,7 +17,6 @@ export function ProfilePage({onboarding = false}: {onboarding?: boolean}) {
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
   const [success,setSuccess] = useState('')
-  const [linked,setLinked] = useState(user?.providerData.some(p => p.providerId === 'google.com'))
   function change(values: Partial<Profile>) {
     setDraft(previous => ({...previous,...values}))
     setSuccess('')
@@ -44,19 +41,6 @@ export function ProfilePage({onboarding = false}: {onboarding?: boolean}) {
       const saved = await update(value)
       setDraft(saved)
       if (!finish || !onboarding) setSuccess(onboarding ? 'Draft saved. You can return after signing in.' : 'Profile saved.')
-    } catch (err) { setError(message(err)) }
-    finally { setBusy(false) }
-  }
-  async function link() {
-    if (!user) return
-    setBusy(true)
-    setError('')
-    setSuccess('')
-    try {
-      await linkWithPopup(user,google())
-      await user.getIdToken(true)
-      setLinked(true)
-      setSuccess('Google sign-in linked.')
     } catch (err) { setError(message(err)) }
     finally { setBusy(false) }
   }
@@ -108,9 +92,5 @@ export function ProfilePage({onboarding = false}: {onboarding?: boolean}) {
         </div>
       </fieldset>
     </form>
-    {!onboarding && <Card className="mt-6 flex flex-wrap gap-4 items-center justify-between">
-      <h2 className="font-semibold">Sign-in methods</h2>
-      {linked ? <span>Google linked</span> : <Button disabled={busy} onClick={link}>Link Google account</Button>}
-    </Card>}
   </div>
 }

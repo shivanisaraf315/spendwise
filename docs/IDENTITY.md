@@ -6,7 +6,16 @@ Firebase Web 13.5.1 handles email/password and Google sign-in. Firebase Admin 7.
 
 The API accepts a bearer ID token over HTTPS or loopback development HTTP. The [Admin token verifier](https://firebase.google.com/docs/auth/admin/verify-id-tokens) checks the signature, issuer, audience and expiry. The server also requests [revocation checks](https://firebase.google.com/docs/auth/admin/manage-sessions). Unverified users cannot load or change private records. Sign-out requests account-wide Firebase refresh-token revocation before local sign-out. If the server cannot confirm revocation the UI warns the user. An expired session requires sign-in again.
 
-The service takes identity exclusively from the verified token. The client cannot choose a resource owner. Profile writes reject unknown fields. Google linking requires an authenticated user and the provider popup. A matching email alone never merges database records. When a provider conflicts, sign in with the existing method and use **Profile → Link Google account**. No Firebase Admin credentials are bundled in the browser.
+The service takes identity exclusively from the verified token. The client cannot choose a resource owner. Profile writes reject unknown fields. Google linking requires an authenticated user and the provider popup. A matching email alone never merges database records. When a provider conflicts, sign in with the existing method and use **Account & Security → Link Google account**. No Firebase Admin credentials are bundled in the browser.
+
+## Account navigation
+
+Select the initials in the header to see your name, email and verification status. The initials use the saved name, Firebase name or email prefix. Tab moves through the links. Arrow keys, Home and End also move focus. Escape closes the dropdown and returns focus to the avatar.
+
+- **My Profile** opens your saved estimates or the unfinished onboarding draft.
+- **Account & Security** shows connected Firebase providers. Password accounts can request a reset email. Google accounts manage their password through Google.
+- **Settings** switches appearance. Save your profile to persist the theme with the account. Notification preferences, privacy controls and deletion remain future work.
+- **Sign out** revokes Firebase refresh tokens and closes the local session.
 
 ## API
 
@@ -31,14 +40,14 @@ Profile fields include display_name (up to 100 characters), timezone (IANA), the
 - The suite includes ESLint, TypeScript, the production build, Vitest, Ruff, Pytest including the opt-in database case, pip check, npm audit and pip-audit on pinned application dependencies. Firebase Admin required HTTPX 0.28.1. The isolated CLI used for the emulator is outside app dependencies.
 - The live Neon migration and Alembic comparison passed. HTTP health reported connected. Missing and malformed credentials returned 401. Firebase Admin authorized a read-only lookup and Firebase listed localhost as an authorized domain.
 - Unit tests substitute Firebase verification for expired, revoked, disabled and unverified identities. The opt-in integration test substitutes the authenticated principal and uses real PostgreSQL commits in a dedicated random schema. It checks duplicate sync, conflicting email, invalid owner fields, stale writes, cross-user isolation and draft restoration.
-- Chrome and Playwright exercised the real status page and the Firebase Auth emulator separately. Emulator scenarios passed for protected routing, registration, verification resend, email actions, draft restoration after sign-out, onboarding completion, autofill, repeated edits, duplicate registration, password reset, incorrect credentials and restoration of saved values after another login. The owner confirmed live email/password login, verification and delivery, Google sign-in and forgot password. Linking is a separate check.
+- Chrome and Playwright exercised the real status page and the Firebase Auth emulator separately. Emulator scenarios passed for protected routing, registration, verification resend, email actions, draft restoration after sign-out, onboarding completion, autofill, repeated edits, duplicate registration, password reset, incorrect credentials and restoration of saved values after another login. The owner confirmed live email/password login, verification and delivery, Google sign-in and forgot password. The owner also confirmed profile persistence. Playwright verified keyboard access, responsive account navigation, password reset from Account & Security, Google linking in the emulator and connected methods after reload. Live Google linking still needs a consenting account.
 - An initial temporary-table test collided with a reused pooled session. Its synthetic tables were removed and the test now uses unique schemas. The final check found no leftover test schemas or synthetic fixtures in the public user table.
 
 ## Reproduce verification
 
 Use the [setup instructions](../README.md). From backend with the project virtual environment active, set `$env:RUN_NEON_TESTS="1"` and run `python -m pytest -q` only against the development database. Without the flag the integration case is skipped. Use `ruff check --target-version py313 backend/app backend/tests database/migrations` from the root with Ruff installed separately.
 
-For the optional browser suite, make Playwright resolvable by Node and install Chrome. Start the two normal servers. Run `node tests/browser.cjs` at the root. In a separate terminal with Firebase CLI available run `firebase emulators:start --project demo-spendwise --only auth --config tests/firebase.json` from the root. Run `python ../tests/identity_qa.py` in backend. The test API binds to loopback port 8001, uses the Auth emulator on 9099 and removes its own disposable database schema after execution. The test browser redirects the development SDK to the demo project and blocks external requests. Do not set emulator variables on the normal API. Stop the emulator after testing. Keep emulator logs private.
+For the optional browser suite, make Playwright resolvable by Node and install Chrome. Start the two normal servers. Run `node tests/browser.cjs` at the root. In a separate terminal with Firebase CLI available run `firebase emulators:start --project demo-spendwise --only auth --config tests/firebase.json` from the root. Run `python ../tests/identity_qa.py` in backend. The test API binds to loopback port 8001, uses the Auth emulator on 9099 and removes its own disposable database schema after execution. The test browser redirects the development SDK to the demo project and allows the public Google iframe helper script for the emulated popup. Authentication requests target the emulator. Do not set emulator variables on the normal API. Stop the emulator after testing. Keep emulator logs private.
 
 ## Manual acceptance
 

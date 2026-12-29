@@ -49,7 +49,7 @@ async function verify() {
     await menu.focus()
     await page.keyboard.press('Enter')
     await page.getByRole('dialog').waitFor()
-    assert.equal(await page.getByRole('dialog').locator('button:disabled').count(), 10)
+    assert.equal(await page.getByRole('dialog').locator('button:disabled').count(), 9)
     await page.keyboard.press('Escape')
     await page.getByRole('dialog').waitFor({state:'hidden'})
     assert(await menu.evaluate(el => el === document.activeElement))

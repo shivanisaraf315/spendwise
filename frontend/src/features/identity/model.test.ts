@@ -1,5 +1,11 @@
 import { expect, test } from 'vitest'
-import {amountValid, formatAmount, message, passwordValid, dateForZone, matchesSave, type Profile} from './model'
+import {accountLabel, amountValid, formatAmount, message, passwordValid, dateForZone, matchesSave, type Profile} from './model'
+
+test('account uses saved name, provider name or email and derives initials', () => {
+  expect(accountLabel('  Ali M Khan ', 'Other', 'x@example.com')).toEqual({name:'Ali M Khan', initials:'AK'})
+  expect(accountLabel('', 'Riya', 'x@example.com')).toEqual({name:'Riya', initials:'R'})
+  expect(accountLabel(' ', null, 'sample@example.com')).toEqual({name:'sample', initials:'S'})
+})
 
 test('only a matching committed revision can display save success', () => {
   const input: Profile = {

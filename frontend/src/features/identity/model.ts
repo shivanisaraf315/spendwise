@@ -1,3 +1,11 @@
+export function accountLabel(saved?: string, provider?: string | null, email?: string | null) {
+  const name = saved?.trim() || provider?.trim() || email?.split('@')[0] || 'Account'
+  const parts = name.split(/\s+/)
+  const initials = [parts[0], ...(parts.length > 1 ? [parts[parts.length - 1]] : [])]
+    .map(part => Array.from(part)[0]).join('').toUpperCase()
+  return {name, initials}
+}
+
 export const estimates = {
   income: 'Monthly income',
   savings: 'Liquid savings',
@@ -25,7 +33,7 @@ export const messages: Record<string, string> = {
   'auth/email-already-in-use': 'This email is already registered. Sign in or reset your password.',
   'auth/invalid-email': 'Enter a valid email address.',
   'auth/too-many-requests': 'Too many attempts. Please try again later.',
-  'auth/account-exists-with-different-credential': 'Sign in with your existing method, then link Google in Profile.',
+  'auth/account-exists-with-different-credential': 'Sign in with your existing method, then link Google in Account & Security.',
   'auth/credential-already-in-use': 'That Google account is linked to another user.',
   'auth/provider-already-linked': 'This provider is already linked.',
   'auth/requires-recent-login': 'Sign in again before linking a provider.',

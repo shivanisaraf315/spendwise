@@ -94,7 +94,7 @@ export function SessionProvider({children}: {children: ReactNode}) {
   </Context.Provider>
 }
 
-export function Gate({page}: {page: 'guest' | 'verify' | 'onboarding' | 'private'}) {
+export function Gate({page}: {page: 'guest' | 'verify' | 'onboarding' | 'private' | 'account'}) {
   const {user, loading, profile, failure, logout} = useSession()
   if (loading) return <div className="shell items-center justify-center" role="status">Checking your session…</div>
   if (!user) return page === 'guest' ? <Outlet /> : <Navigate replace to="/login" />
@@ -103,6 +103,7 @@ export function Gate({page}: {page: 'guest' | 'verify' | 'onboarding' | 'private
     <p role="alert">{failure || 'Profile unavailable.'}</p>
     <Button onClick={() => location.reload()}>Retry</Button><Button onClick={logout}>Sign out</Button>
   </div>
+  if (page === 'account') return <Outlet />
   if (!profile.completed) return page === 'onboarding' ? <Outlet /> : <Navigate replace to="/onboarding" />
   return page === 'private' ? <Outlet /> : <Navigate replace to="/dashboard" />
 }

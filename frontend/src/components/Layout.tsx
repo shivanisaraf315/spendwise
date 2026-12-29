@@ -1,10 +1,10 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useSession } from '@/features/identity/Session'
-import { LogOut, UserRound } from 'lucide-react'
+import { AccountMenu } from '@/features/identity/AccountMenu'
 import {
   LayoutDashboard, ArrowLeftRight, Wallet, ChartPie, PiggyBank, Landmark,
-  FlaskConical, ChartNoAxesCombined, Sparkles, Files, Settings, Menu, Moon,
+  FlaskConical, ChartNoAxesCombined, Sparkles, Files, Menu, Moon,
   Sun, PanelLeftClose, PanelLeftOpen, X, TrendingUp, ChevronRight, LockKeyhole,
 } from 'lucide-react'
 import { Button } from './ui/button'
@@ -13,7 +13,7 @@ const future = [
   ['Transactions', ArrowLeftRight], ['Accounts', Wallet], ['Budgets', ChartPie],
   ['Savings & Goals', PiggyBank], ['Loans & EMI', Landmark],
   ['Financial Decision Lab', FlaskConical], ['Analytics', ChartNoAxesCombined],
-  ['AI Assistant', Sparkles], ['Reports', Files], ['Settings', Settings],
+  ['AI Assistant', Sparkles], ['Reports', Files],
 ] as const
 
 function Brand() {
@@ -44,8 +44,9 @@ function Sidebar({ action, close }: { action: ReactNode, close?: () => void }) {
 
 export function Layout() {
   const [collapsed, setCollapsed] = useState(false)
-  const { dark, toggle, profile, logout, user } = useSession()
-  const page = useLocation().pathname.slice(1)
+  const { dark, toggle, user } = useSession()
+  const {pathname} = useLocation()
+  const page = pathname === '/account/security' ? 'Account & Security' : pathname.slice(1)
   const drawer = useRef<HTMLDialogElement>(null)
   const close = () => drawer.current?.close()
   return <div className={dark ? 'dark shell' : 'shell'}>
@@ -63,7 +64,7 @@ export function Layout() {
       </div>
     </dialog>
     <div className="min-w-0 flex-1">
-      <header className="flex items-center gap-2 bg-card border-b px-4 md:px-8 h-17">
+      <header className="flex items-center gap-1 sm:gap-2 bg-card border-b px-2 sm:px-4 md:px-8 h-17">
         <Button className="md:hidden" variant="icon" aria-label="Open navigation" onClick={() => drawer.current?.showModal()}><Menu /></Button>
         <div className="md:hidden"><Brand /></div>
         <div className="hidden md:flex gap-3 items-center text-sm font-semibold">
@@ -73,8 +74,7 @@ export function Layout() {
           onClick={toggle}>
           {dark ? <Sun /> : <Moon />}
         </Button>
-        {profile?.completed && <Link to="/profile" aria-label="Profile" className="flex items-center gap-2 rounded-xl p-2 bg-secondary"><UserRound/><span className="hidden sm:block text-sm">Profile</span></Link>}
-        {user ? <Button variant="icon" aria-label="Sign out" onClick={logout}><LogOut/></Button> :
+        {user ? <AccountMenu key={pathname}/> :
           <Link className="action" to="/login">Sign in</Link>}
       </header>
       <main id="main" className="mx-auto max-w-6xl p-5 md:p-8 xl:p-10"><Outlet /></main>

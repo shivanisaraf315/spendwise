@@ -5,6 +5,7 @@ import { Layout } from './components/Layout'
 import { SessionProvider, Gate } from './features/identity/Session'
 import { AuthPage } from './features/identity/AuthPage'
 import { ProfilePage } from './features/identity/ProfilePage'
+import { SecurityPage, SettingsPage } from './features/identity/AccountPages'
 import { Dashboard } from './features/dashboard/Dashboard'
 import '@fontsource-variable/inter/index.css'
 import './styles.css'
@@ -26,6 +27,10 @@ createRoot(document.getElementById('root')!).render(
         </Route>
         <Route element={<Layout />}>
           <Route path="/status" element={<Dashboard />} />
+          <Route element={<Gate page="account"/>}>
+            <Route path="/account/security" element={<SecurityPage />}/>
+            <Route path="/settings" element={<SettingsPage />}/>
+          </Route>
           <Route element={<Gate page="onboarding"/>}>
             <Route path="/onboarding" element={<ProfilePage onboarding/>}/>
           </Route>

@@ -31,7 +31,7 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open [SpendWise](http://localhost:5173/) or [service status](http://localhost:5173/status). Skip installation on subsequent starts with unchanged dependencies. Stop each server with Ctrl+C.
+Open [SpendWise](http://localhost:5173/) or [service status](http://localhost:5173/status). Select your initials to open [My Profile](http://localhost:5173/profile), [Account & Security](http://localhost:5173/account/security), [Settings](http://localhost:5173/settings) or sign out. Skip installation on subsequent starts with unchanged dependencies. Stop each server with Ctrl+C.
 
 ### Configuration
 

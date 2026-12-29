@@ -43,6 +43,12 @@
 .shell { display: flex; background: var(--background); color: var(--text); min-height: 100dvh; }
 .action { font-size: .875rem; color: var(--highlight); font-weight: 650; }
 .action:hover { text-decoration: underline; }
+.account-item {
+  display: flex; align-items: center; gap: .75rem; min-height: 44px; width: 100%;
+  padding: .75rem; border-radius: .625rem; font-size: .875rem; font-weight: 550;
+}
+.account-item:is(:hover, :focus-visible) { background: var(--secondary); color: var(--highlight); }
+@media (width < 360px) { header .brand .label { font-size: 1rem; } }
 .field { display: flex; flex-direction: column; gap: .5rem; min-width: 0; font-size: .875rem; font-weight: 600; }
 .field input { font-weight: 400; min-width: 0; }
 .shell [role="alert"] { border-left: 3px solid #d97706; padding-left: 12px; }

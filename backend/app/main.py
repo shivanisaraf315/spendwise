@@ -2,8 +2,11 @@ import logging
 from contextlib import asynccontextmanager
 from typing import Annotated
 
+import firebase_admin
 from app.config import Settings
 from app.health.service import Health, check_health
+from app.identity.authentication import initialize
+from app.identity.routes import router
 from app.infrastructure.database import database_engine
 from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -37,24 +40,27 @@ def create_app(settings: Settings) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI):
         application.state.engine = database_engine(settings)
+        if application.state.engine is not None:
+            application.state.engine.update_execution_options(schema_translate_map={None: "public"})
+        application.state.firebase = initialize(settings)
         try:
             yield
         finally:
+            if application.state.firebase is not None:
+                firebase_admin.delete_app(application.state.firebase)
             if application.state.engine is not None:
                 application.state.engine.dispose()
 
     api = FastAPI(title="SpendWise", version="1.0", lifespan=lifespan)
     api.add_middleware(CORSMiddleware, allow_origins=settings.origins,
-                       allow_methods=["GET"], allow_headers=["Authorization", "Content-Type"])
+                       allow_methods=["GET", "POST", "PUT"], allow_headers=["Authorization", "Content-Type"])
 
     @api.middleware("http")
     async def guard(request: Request, call_next):
-        # Fail closed until verified Firebase dependencies protect private routes.
-        if request.url.path not in {"/api/v1/health", "/openapi.json", "/docs",
-                                    "/docs/oauth2-redirect", "/redoc"}:
-            return error(404, "Not found")
         try:
-            return await call_next(request)
+            response = await call_next(request)
+            response.headers["Cache-Control"] = "no-store"
+            return response
         except Exception:  # noqa: BLE001 - last boundary for unexpected errors, never log payloads
             log.error("Unhandled request failure")
             return error(500, "Internal error")
@@ -68,6 +74,7 @@ def create_app(settings: Settings) -> FastAPI:
         return error(422, "Invalid request")
 
     api.include_router(public)
+    api.include_router(router)
     return api
 
 

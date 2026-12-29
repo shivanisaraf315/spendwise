@@ -5,6 +5,8 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { getHealth } from '@/lib/api'
 import { config } from '@/lib/config'
+import { Link, useLocation } from 'react-router'
+import { useSession } from '@/features/identity/Session'
 
 function Loading() {
   return <span className="flex gap-2 items-center"><LoaderCircle className="motion-safe:animate-spin" /> Checking…</span>
@@ -15,6 +17,8 @@ function ConnectionError({ message }: { message: string }) {
 }
 
 export function Dashboard() {
+  const {profile} = useSession()
+  const privateView = useLocation().pathname === '/dashboard' && profile?.completed
   const query = useQuery({
     queryKey: ['health'], queryFn: getHealth, retry: false, refetchInterval: 30000,
     // An offline check must fail visibly instead of pausing with a stale success.
@@ -33,9 +37,13 @@ export function Dashboard() {
             stroke="currentColor" opacity={0.65-i*0.018} fill="none" />)}
       </svg>
       <div className="relative max-w-md">
-        <span className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">Phase 1</span>
-        <h2 className="mt-5 mb-2 font-semibold tracking-tight text-2xl sm:text-3xl">Welcome to SpendWise</h2>
-        <p className="text-sm leading-6 text-white/85">Check your workspace connection and try both themes. Financial tools and account data aren’t available yet.</p>
+        <span className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">Phase 2</span>
+        <h2 className="mt-5 mb-2 font-semibold tracking-tight text-2xl sm:text-3xl break-words">
+          {privateView && profile.display_name ? 'Welcome, ' + profile.display_name : 'Welcome to SpendWise'}
+        </h2>
+        {privateView ? <p className="text-sm leading-6 text-white/90">
+          Your profile is saved. <Link className="underline font-semibold" to="/profile">Review your estimates</Link>
+        </p> : <p className="text-sm leading-6 text-white/85">Check your workspace connection and try both themes.</p>}
       </div>
     </section>
     <div className="flex flex-wrap items-center justify-between gap-3 mt-8 mb-4">

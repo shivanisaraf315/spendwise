@@ -10,7 +10,11 @@ The baseline and technical decisions are documented. All 44 features remain in s
 
 Verified locally with Python 3.13.5 and Node.js 24.24.0. The responsive shell connects to the public FastAPI health route. Light and dark themes, navigation, offline recovery, unit tests, type checks and the production build passed. Alembic configuration is present without schema revisions. No live database, authentication, deployment or financial feature has been verified.
 
-The numbered product batches below retain their original planning labels. The first identity and privacy batch follows the foundation and requires separate approval. No F01–F44 feature is marked complete by the shell.
+## Phase 2 — Authentication and onboarding
+
+F02–F05 now have registration, email verification, login, logout, recovery, dated onboarding drafts and profile editing. The [identity verification record](IDENTITY.md) distinguishes emulator tests, live Neon checks and owner-confirmed email and Google sign-in flows. Profile persistence has automated coverage across reload and reauthentication. Account linking remains a separate manual check. No other feature is closed by this phase.
+
+The product batches below retain their original planning labels. Phase 2 covers only the authorized identity and onboarding subset. The full landing page, privacy controls, deletion and later financial modules remain pending.
 
 ## Proposed MVP — Phases 1–4
 

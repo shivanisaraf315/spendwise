@@ -14,7 +14,7 @@ async function verify() {
     page.on('pageerror', console.error)
     const [api] = await Promise.all([
       page.waitForResponse('http://127.0.0.1:8000/api/v1/health'),
-      page.goto('http://127.0.0.1:5173/'),
+      page.goto('http://localhost:5173/status'),
     ])
     assert.equal(api.status(), 200)
     const health = await api.json()

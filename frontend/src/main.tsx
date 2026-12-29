@@ -2,6 +2,9 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Link } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Layout } from './components/Layout'
+import { SessionProvider, Gate } from './features/identity/Session'
+import { AuthPage } from './features/identity/AuthPage'
+import { ProfilePage } from './features/identity/ProfilePage'
 import { Dashboard } from './features/dashboard/Dashboard'
 import '@fontsource-variable/inter/index.css'
 import './styles.css'
@@ -9,13 +12,30 @@ import './styles.css'
 const client = new QueryClient()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={client}>
-    <BrowserRouter>
+    <BrowserRouter><SessionProvider>
       <Routes>
+        <Route element={<Gate page="guest"/>}>
+          <Route path="/" element={<AuthPage key="home" mode="login"/>}/>
+          <Route path="/login" element={<AuthPage key="login" mode="login"/>}/>
+          <Route path="/register" element={<AuthPage key="register" mode="register"/>}/>
+          <Route path="/forgot-password" element={<AuthPage key="forgot" mode="forgot"/>}/>
+        </Route>
+        <Route path="/auth/action" element={<AuthPage mode={new URLSearchParams(location.search).get('mode') === 'verifyEmail' ? 'confirm' : 'reset'}/>}/>
+        <Route element={<Gate page="verify"/>}>
+          <Route path="/verify" element={<AuthPage mode="verify"/>}/>
+        </Route>
         <Route element={<Layout />}>
-          <Route index element={<Dashboard />} />
-          <Route path="*" element={<Link className="underline" to="/">Page unavailable. Return to dashboard</Link>} />
+          <Route path="/status" element={<Dashboard />} />
+          <Route element={<Gate page="onboarding"/>}>
+            <Route path="/onboarding" element={<ProfilePage onboarding/>}/>
+          </Route>
+          <Route element={<Gate page="private"/>}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/profile" element={<ProfilePage />}/>
+          </Route>
+          <Route path="*" element={<Link className="underline" to="/">Page unavailable. Return home</Link>} />
         </Route>
       </Routes>
-    </BrowserRouter>
+    </SessionProvider></BrowserRouter>
   </QueryClientProvider>,
 )

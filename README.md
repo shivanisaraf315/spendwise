@@ -2,11 +2,11 @@
 
 SpendWise is a planned personal finance platform for Indian users. It will help people track spending, understand cash flow and test how a purchase or income shock would affect their savings.
 
-**Status — Phase 1 application foundation.** The local dashboard shows live API and database status with responsive navigation and persistent themes. Other destinations are disabled. Authentication, financial workflows, external integrations and deployment remain pending.
+**Status — Phase 2 identity and onboarding.** Sign in, verify your email, save a dated financial draft and edit your private profile. The dashboard retains the foundation service checks. Ledger, imports, simulations, messaging and deployment remain pending. See [identity contracts and verification](docs/IDENTITY.md).
 
 ## Run locally on Windows
 
-Use Python 3.13.5 with the Windows Python launcher, Node.js 24 and npm. Local checks used Node 24.24.0 and npm 11.21.3. No Docker, database, credentials or environment files are required. Start two PowerShell terminals at the repository root.
+Use Python 3.13.5 with the Windows Python launcher, Node.js 24 and npm. Local checks used Node 24.24.0 and npm 11.21.3. Configure the ignored environment files below for identity and PostgreSQL. Start two PowerShell terminals at the repository root.
 
 ### Backend
 
@@ -21,7 +21,7 @@ python -m uvicorn app.main:app --no-access-log
 On subsequent runs, activate the existing environment and start Uvicorn. If activation is restricted, use `.\.venv\Scripts\python.exe` in place of `python`. The pinned requirements reflect the verified Windows environment.
 
 - [Health](http://127.0.0.1:8000/api/v1/health) returns HTTP 200 with `{"status":"ok","database":"not_configured"}` by default. A failed configured probe returns HTTP 503 and a degraded status.
-- [Swagger UI](http://127.0.0.1:8000/docs) and [OpenAPI schema](http://127.0.0.1:8000/openapi.json) describe the public health route.
+- [Swagger UI](http://127.0.0.1:8000/docs) and [OpenAPI schema](http://127.0.0.1:8000/openapi.json) describe health, identity and profile routes.
 
 ### Frontend
 
@@ -31,21 +31,23 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open [SpendWise](http://127.0.0.1:5173/). Skip installation on subsequent starts with unchanged dependencies. Stop each server with Ctrl+C.
+Open [SpendWise](http://localhost:5173/) or [service status](http://localhost:5173/status). Skip installation on subsequent starts with unchanged dependencies. Stop each server with Ctrl+C.
 
 ### Configuration
 
-For overrides, copy the relevant [backend example](backend/.env.example) or [frontend example](frontend/.env.example) to `.env` in the same directory, edit it locally and restart. Never put secrets in Vite variables. The browser receives every exposed `VITE_*` value.
+For a fresh checkout copy the [backend example](backend/.env.example) and [frontend example](frontend/.env.example) to `.env` in their respective directories, edit locally and restart. Never overwrite existing credentials. Never put secrets in Vite variables. The browser receives every exposed `VITE_*` value.
 
 - `VITE_API_URL` includes `/api/v1`. Set `CORS_ORIGINS` to a JSON array of exact frontend origins. Outside development, no origins are allowed by default.
-- Leave `DATABASE_URL` empty for Phase 1. For a future approved Neon connection, use the provider's PostgreSQL URL with TLS. Run Alembic from backend. No schema revisions exist yet.
-- Firebase web and FCM variables are public configuration only. Keep Google credential files outside the repository. Server-side Firebase settings and `GEMINI_API_KEY` are reserved for later integrations.
+- Set `DATABASE_URL` to the development Neon PostgreSQL URL with TLS. From backend with the virtual environment active run `python -m alembic upgrade head` before first sign-in, then `python -m alembic check`. Revision `0001_identity` is additive and already applied to the current development database.
+- Configure `FIREBASE_PROJECT_ID` and an absolute `GOOGLE_APPLICATION_CREDENTIALS` path outside the repository. Provide the matching Firebase public web configuration in the frontend. Enable Email/Password and Google and authorize localhost. FCM and Gemini settings remain unused.
 
 ### Verification
 
 From backend with the virtual environment active, run `python -m pip check`, `python -m pytest -q` and `python -m alembic heads`. From frontend, run `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run typecheck` and `npm.cmd run build`. The build includes type checking.
 
-With both servers running on the default ports, run `node tests/browser.cjs` from the root with Chrome installed and Playwright resolvable by Node. The local check used an existing Playwright 1.62.1 installation via `NODE_PATH`. This optional browser harness is separate from app dependencies. It checks real HTTP traffic, themes, three viewport sizes, keyboard navigation and offline recovery. The manual GitHub Actions workflow covers unit tests and build checks only.
+With both servers running on the default ports, run `node tests/browser.cjs` from the root with Chrome installed and Playwright resolvable by Node. The local check used Playwright 1.62.1 via `NODE_PATH`. It checks real HTTP traffic, themes, three viewport sizes, keyboard navigation and offline recovery. GitHub Actions runs on pushes, pull requests and manual dispatch. Its credential-free checks cover lint, tests, type checking and build. Run the isolated Neon and Auth emulator suites separately as described in [identity verification](docs/IDENTITY.md).
+
+New and reset passwords use 8–128 characters with no required character types. To check persistence, save a draft, reload and sign back in. Complete onboarding, choose **Review your estimates**, save an edit, then repeat the reload and login checks. The UI confirms a save only after reading back the new revision.
 
 ## Planned experience
 

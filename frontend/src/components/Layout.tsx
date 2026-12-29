@@ -1,5 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { useSession } from '@/features/identity/Session'
+import { LogOut, UserRound } from 'lucide-react'
 import {
   LayoutDashboard, ArrowLeftRight, Wallet, ChartPie, PiggyBank, Landmark,
   FlaskConical, ChartNoAxesCombined, Sparkles, Files, Settings, Menu, Moon,
@@ -25,7 +27,7 @@ function Sidebar({ action, close }: { action: ReactNode, close?: () => void }) {
   return <>
     <div className="flex items-center justify-between px-4 h-20 shrink-0"><Brand />{action}</div>
     <nav aria-label="Main" className="px-3 pb-4">
-      <NavLink to="/" onClick={close} title="Dashboard" aria-label="Dashboard">
+      <NavLink to="/dashboard" onClick={close} title="Dashboard" aria-label="Dashboard">
         <LayoutDashboard /><span className="label">Dashboard</span>
       </NavLink>
       <div className="label eyebrow mx-3 mt-7 mb-3">Coming soon</div>
@@ -42,7 +44,8 @@ function Sidebar({ action, close }: { action: ReactNode, close?: () => void }) {
 
 export function Layout() {
   const [collapsed, setCollapsed] = useState(false)
-  const [dark, setDark] = useState(() => localStorage.getItem('theme') === 'dark')
+  const { dark, toggle, profile, logout, user } = useSession()
+  const page = useLocation().pathname.slice(1)
   const drawer = useRef<HTMLDialogElement>(null)
   const close = () => drawer.current?.close()
   return <div className={dark ? 'dark shell' : 'shell'}>
@@ -64,15 +67,15 @@ export function Layout() {
         <Button className="md:hidden" variant="icon" aria-label="Open navigation" onClick={() => drawer.current?.showModal()}><Menu /></Button>
         <div className="md:hidden"><Brand /></div>
         <div className="hidden md:flex gap-3 items-center text-sm font-semibold">
-          <span className="text-muted-foreground font-normal">Workspace</span><ChevronRight size={15}/> Dashboard
+          <span className="text-muted-foreground font-normal">Workspace</span><ChevronRight size={15}/> <span className="capitalize">{page}</span>
         </div>
         <Button variant="icon" className="ml-auto border rounded-full" aria-label={dark ? 'Use light theme' : 'Use dark theme'}
-          onClick={() => {
-            localStorage.setItem('theme', dark ? 'light' : 'dark')
-            setDark(!dark)
-          }}>
+          onClick={toggle}>
           {dark ? <Sun /> : <Moon />}
         </Button>
+        {profile?.completed && <Link to="/profile" aria-label="Profile" className="flex items-center gap-2 rounded-xl p-2 bg-secondary"><UserRound/><span className="hidden sm:block text-sm">Profile</span></Link>}
+        {user ? <Button variant="icon" aria-label="Sign out" onClick={logout}><LogOut/></Button> :
+          <Link className="action" to="/login">Sign in</Link>}
       </header>
       <main id="main" className="mx-auto max-w-6xl p-5 md:p-8 xl:p-10"><Outlet /></main>
     </div>

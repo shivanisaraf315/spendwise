@@ -14,6 +14,10 @@ Approved by the project owner on 29 December 2026. These decisions take preceden
 | Hosting, SRS §§25–26 | Target Neon PostgreSQL, Vercel frontend and Render backend. Verify free-tier availability, limits, backup and deletion feasibility before provisioning. Seek approval before incurring costs or changing providers. |
 | Release scope, PRD §3 and SRS §14 | Retain F01–F44. Prioritize a working MVP. The December 31 candidate remains a target only. The [delivery sequence](ROADMAP.md) is proposed and does not reclassify source priorities. |
 
+## Phase 2 amendment
+
+The owner approved 8–128 characters for new passwords, superseding the SRS FR-002.01 proposal. No character class is required. Firebase enforces the policy for new passwords without forcing password changes at sign-in. The backend never receives passwords.
+
 ## Still open
 
 Confirm the delivery milestones, projection inputs and forecast thresholds. Before accepting real data, verify hosting retention, recovery objectives, account deletion and backup expiry against the proposed privacy rules. Record future exceptions with the affected requirement IDs, rationale and owner approval.

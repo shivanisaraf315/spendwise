@@ -1,5 +1,8 @@
-name: Foundation checks
-on: workflow_dispatch
+name: SpendWise checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -15,6 +18,8 @@ jobs:
           node-version: '24'
       - run: python -m pip install -r backend/requirements.txt
       - run: python -m pip check
+      - run: python -m pip install ruff==0.17.8
+      - run: python -m ruff check --isolated --target-version py313 backend/app backend/tests database/migrations
       - run: python -m pytest -q
         working-directory: backend
       - run: npm ci

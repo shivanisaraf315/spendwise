@@ -33,7 +33,11 @@ async def test_unconfigured():
         assert response.json() == {"status": "ok", "database": "not_configured"}
         assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
         assert (await api.get("/docs")).status_code == 200
-        assert list((await api.get("/openapi.json")).json()["paths"]) == ["/api/v1/health"]
+        paths = (await api.get("/openapi.json")).json()["paths"]
+        assert "/api/v1/health" in paths
+        for path, operations in paths.items():
+            if path != "/api/v1/health":
+                assert all(op.get("security") for op in operations.values())
 
 
 async def test_failure_is_sanitized():

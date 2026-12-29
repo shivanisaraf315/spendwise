@@ -41,6 +41,11 @@
 }
 
 .shell { display: flex; background: var(--background); color: var(--text); min-height: 100dvh; }
+.action { font-size: .875rem; color: var(--highlight); font-weight: 650; }
+.action:hover { text-decoration: underline; }
+.field { display: flex; flex-direction: column; gap: .5rem; min-width: 0; font-size: .875rem; font-weight: 600; }
+.field input { font-weight: 400; min-width: 0; }
+.shell [role="alert"] { border-left: 3px solid #d97706; padding-left: 12px; }
 aside, dialog { width: 264px; background: var(--card); color: var(--text); overflow-y: auto; }
 aside { display: none; position: sticky; top: 0; height: 100dvh; flex-direction: column; border-right: 1px solid var(--border); }
 dialog { margin: 0; height: 100dvh; max-height: none; max-width: 90vw; }
@@ -54,7 +59,7 @@ nav button { color: var(--muted); }
 nav a { background: var(--secondary); color: var(--highlight); font-weight: 700; }
 .eyebrow { text-transform: uppercase; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--highlight); }
 .hero { background: linear-gradient(110deg, #073D30 40%, #105740); color: white; }
-.hero svg { color: #A3E66D; mask-image: linear-gradient(90deg, transparent 20%, black); }
+.hero > svg { color: #A3E66D; mask-image: linear-gradient(90deg, transparent 20%, black); }
 @media (width >= 48rem) {
   aside { display: flex; }
   aside.rail { width: 72px; }
@@ -66,5 +71,5 @@ nav a { background: var(--secondary); color: var(--highlight); font-weight: 700;
   aside.rail .brand { display: flex; }
 }
 @media (width < 48rem) {
-  .hero svg { opacity: .35; }
+  .hero > svg { opacity: .35; }
 }

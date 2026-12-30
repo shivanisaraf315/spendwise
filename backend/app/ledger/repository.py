@@ -1,0 +1,148 @@
+from contextlib import contextmanager
+from uuid import uuid4
+
+import sqlalchemy as sa
+from app.identity.tables import users
+from fastapi import HTTPException
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+
+from .tables import accounts, categories, transactions
+
+
+class Ledger:
+    def __init__(self, conn, uid):
+        self.conn = conn
+        self.uid = uid
+        # Serialize checks and mutations for one owner, including concurrent partial refunds.
+        if not conn.scalar(
+            sa.select(users.c.uid)
+            .where(users.c.uid == uid, users.c.verified)
+            .with_for_update()
+        ):
+            raise HTTPException(403)
+
+    def rows(self, table):
+        return {
+            r.id: r
+            for r in self.conn.execute(
+                table.select().where(table.c.uid == self.uid)
+            ).mappings()
+        }
+
+    def defaults(self):
+        if not self.conn.scalar(
+            sa.select(categories.c.id)
+            .where(categories.c.uid == self.uid, categories.c.builtin)
+            .limit(1)
+        ):
+            for kind, names in {
+                "income": ["Salary", "Business", "Interest", "Other income"],
+                "expense": [
+                    "Food",
+                    "Housing",
+                    "Transport",
+                    "Health",
+                    "Shopping",
+                    "Utilities",
+                    "Other expense",
+                ],
+            }.items():
+                for name in names:
+                    self.conn.execute(
+                        categories.insert().values(
+                            uid=self.uid, id=uuid4(), kind=kind, name=name, builtin=True
+                        )
+                    )
+
+    def save(self, table, key, revision, data=None):
+        self.defaults()
+        old = self.rows(table).get(key)
+        if old and (old.archived or old.get("builtin")):
+            raise HTTPException(409)
+        if revision == 0 and old and data and all(old[k] == v for k, v in data.items()):
+            return {"revision": old.revision}
+        if not old and (revision or data is None):
+            raise HTTPException(404)
+        if old and (old.revision != revision or data and data["kind"] != old.kind):
+            raise HTTPException(409)
+        if table is transactions:
+            self.validate_entry(key, data, old)
+        if old:
+            self.conn.execute(
+                table.update()
+                .where(table.c.uid == self.uid, table.c.id == key)
+                .values(
+                    **(data or {"archived": True}),
+                    revision=revision + 1,
+                    updated_at=sa.func.now(),
+                )
+            )
+        else:
+            self.conn.execute(table.insert().values(uid=self.uid, id=key, **data))
+        return {"revision": revision + 1}
+
+    def validate_entry(self, key, data, old):
+        rows = [t for t in self.rows(transactions).values() if not t.archived]
+        linked = [t for t in rows if t.original == key]
+        if linked and (
+            not data
+            or data["account"] != old.account
+            or data["category"] != old.category
+            or data["date"] > min(t.date for t in linked)
+            or data["amount"] < sum(t.amount for t in linked)
+        ):
+            raise HTTPException(409)
+        if data is None:
+            return
+        owned = self.rows(accounts)
+        for field in ("account", "destination"):
+            ref = data[field]
+            if ref:
+                if ref not in owned:
+                    raise HTTPException(404)
+                if owned[ref].archived and not (old and old[field] == ref):
+                    raise HTTPException(409)
+        if data["kind"] == "refund":
+            if old and old.original != data["original"]:
+                raise HTTPException(409)
+            original = next(
+                (t for t in rows if t.id == data["original"] and t.kind == "expense"),
+                None,
+            )
+            if not original:
+                raise HTTPException(404)
+            if (
+                data["date"] < original.date
+                or data["account"] != original.account
+                or data["category"] != original.category
+            ):
+                raise HTTPException(422)
+            refunded = sum(
+                t.amount for t in rows if t.original == original.id and t.id != key
+            )
+            if refunded + data["amount"] > original.amount:
+                raise HTTPException(409)
+        elif data["category"]:
+            cat = self.rows(categories).get(data["category"])
+            if not cat:
+                raise HTTPException(404)
+            if (
+                cat.kind != data["kind"]
+                or cat.archived
+                and not (old and old.category == cat.id)
+            ):
+                raise HTTPException(422)
+
+
+@contextmanager
+def repository(request, owner):
+    engine = request.app.state.engine
+    if engine is None:
+        raise HTTPException(503)
+    try:
+        with engine.begin() as conn:
+            yield Ledger(conn, owner.uid)
+    except IntegrityError as exc:
+        raise HTTPException(409) from exc
+    except SQLAlchemyError as exc:
+        raise HTTPException(503) from exc

@@ -2,7 +2,7 @@
 
 SpendWise is a planned personal finance platform for Indian users. It will help people track spending, understand cash flow and test how a purchase or income shock would affect their savings.
 
-**Status — Phase 2 identity and onboarding.** Sign in, verify your email, save a dated financial draft and edit your private profile. The dashboard retains the foundation service checks. Ledger, imports, simulations, messaging and deployment remain pending. See [identity contracts and verification](docs/IDENTITY.md).
+**Phase 3 Financial Core is connected to Neon.** After [identity and onboarding](docs/IDENTITY.md), open [Accounts](http://localhost:5173/accounts) and [Transactions](http://localhost:5173/transactions). Use synthetic records until release checks pass. The dashboard retains its service checks. Imports, simulations, messaging and deployment remain pending. See the [ledger contracts and verification record](docs/LEDGER.md).
 
 ## Run locally on Windows
 
@@ -38,7 +38,8 @@ Open [SpendWise](http://localhost:5173/) or [service status](http://localhost:51
 For a fresh checkout copy the [backend example](backend/.env.example) and [frontend example](frontend/.env.example) to `.env` in their respective directories, edit locally and restart. Never overwrite existing credentials. Never put secrets in Vite variables. The browser receives every exposed `VITE_*` value.
 
 - `VITE_API_URL` includes `/api/v1`. Set `CORS_ORIGINS` to a JSON array of exact frontend origins. Outside development, no origins are allowed by default.
-- Set `DATABASE_URL` to the development Neon PostgreSQL URL with TLS. From backend with the virtual environment active run `python -m alembic upgrade head` before first sign-in, then `python -m alembic check`. Revision `0001_identity` is additive and already applied to the current development database.
+- Set `DATABASE_URL` to the intended Neon PostgreSQL URL with TLS. From backend with the virtual environment active run `python -m alembic current`, `python -m alembic upgrade head` and `python -m alembic check`. Confirm head `0002_ledger` before using the ledger. This revision adds three tables after `0001_identity` and has been verified on Neon.
+- If the default resolver refuses Neon lookups, set `NEON_DNS_RESOLVER` in the ignored backend environment file to a trusted DNS resolver hostname reachable over IPv4. Each new Neon connection queries that resolver for the endpoint, preserves its hostname for TLS verification and uses the configured CA bundle or certifi. Lookup failure stops the connection. Leave this optional setting empty to use normal system DNS. Restart the backend after changes and check for shell environment overrides.
 - Configure `FIREBASE_PROJECT_ID` and an absolute `GOOGLE_APPLICATION_CREDENTIALS` path outside the repository. Provide the matching Firebase public web configuration in the frontend. Enable Email/Password and Google and authorize localhost. FCM and Gemini settings remain unused.
 
 ### Verification

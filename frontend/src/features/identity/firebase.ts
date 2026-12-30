@@ -17,7 +17,11 @@ export function google() {
   return provider
 }
 
-export async function request(user: User, path: '/me/sync' | '/me' | '/auth/logout', data?: Profile) {
+export function request(user: User, path: '/me/sync' | '/me' | '/auth/logout', data?: Profile) {
+  return authenticated<Profile | undefined>(user,path,data ? 'PUT' : path === '/me' ? 'GET' : 'POST',data)
+}
+
+export async function authenticated<T>(user: User, path: string, method: 'GET'|'PUT'|'POST'|'DELETE', data?: unknown) {
   const endpoint = new URL(config.api + path)
   if (endpoint.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(endpoint.hostname)) {
     throw new PublicError('A secure API connection is required.')
@@ -26,7 +30,7 @@ export async function request(user: User, path: '/me/sync' | '/me' | '/auth/logo
   const response = await fetch(endpoint, {
     headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
     cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(20000),
-    method: data ? 'PUT' : path === '/me' ? 'GET' : 'POST', body: data ? JSON.stringify(data) : undefined,
+    method, body: data ? JSON.stringify(data) : undefined,
   }).catch(() => {
     throw new PublicError(data ? 'Could not confirm the save. Check your connection and retry.' :
       'Cannot reach the account service. Check your connection and retry.')
@@ -36,11 +40,11 @@ export async function request(user: User, path: '/me/sync' | '/me' | '/auth/logo
     throw new PublicError('Your session expired. Please sign in again.')
   }
   if (response.status === 403) throw new PublicError('Verify your email before continuing.')
+  if (response.status === 409 && !path.startsWith('/me')) throw new PublicError('Conflict. Check for duplicate categories, linked refunds or newer changes. Refresh before retrying.')
   if (response.status === 409) throw new PublicError(data ?
     'A newer version exists. Refresh to review the saved values before editing again.' :
     'Account conflict. Sign in with your original provider.')
   if (response.status === 422) throw new PublicError('Check the date, amounts, time zone and name.')
   if (!response.ok) throw new PublicError('Account service unavailable. Try again shortly.')
-  if (path === '/auth/logout') return
-  return await response.json() as Profile
+  return (response.status === 204 ? undefined : await response.json()) as T
 }

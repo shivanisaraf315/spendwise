@@ -16,6 +16,10 @@ F02–F05 now have registration, email verification, login, logout, recovery, da
 
 The product batches below retain their original planning labels. Phase 2 covers only the authorized identity and onboarding subset. The full landing page, privacy controls, deletion and later financial modules remain pending.
 
+## Phase 3 — Financial Core
+
+The requested implementation sequence covers F06–F09 and their manual categories, paired transfers and linked refunds. [Local and Neon verification](LEDGER.md) tracks acceptance. F15, F16, imports, planning, AI and other later work remain separate. The proposed release batches below retain their original labels and all 44 feature IDs.
+
 ## Proposed MVP — Phases 1–4
 
 Deliver a manual ledger first. Include the loan, savings, goal and reserve inputs needed by F16, F25 and F28 before building simulations. Capture explicit zero commitments where applicable and distinguish unknown values. A partial implementation does not close a feature. Complete landing-page demo navigation when F42 is available.

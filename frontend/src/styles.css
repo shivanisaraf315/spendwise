@@ -62,7 +62,7 @@ nav :is(a, button) {
   padding: 10px 12px; font-weight: 500; font-size: 14px; border-radius: 9px;
 }
 nav button { color: var(--muted); }
-nav a { background: var(--secondary); color: var(--highlight); font-weight: 700; }
+nav a[aria-current="page"] { background: var(--secondary); color: var(--highlight); font-weight: 700; }
 .eyebrow { text-transform: uppercase; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--highlight); }
 .hero { background: linear-gradient(110deg, #073D30 40%, #105740); color: white; }
 .hero > svg { color: #A3E66D; mask-image: linear-gradient(90deg, transparent 20%, black); }

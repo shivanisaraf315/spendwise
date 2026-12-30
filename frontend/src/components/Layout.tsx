@@ -5,7 +5,7 @@ import { AccountMenu } from '@/features/identity/AccountMenu'
 import {
   LayoutDashboard, ArrowLeftRight, Wallet, ChartPie, PiggyBank, Landmark,
   FlaskConical, ChartNoAxesCombined, Sparkles, Files, Menu, Moon,
-  Sun, PanelLeftClose, PanelLeftOpen, X, TrendingUp, ChevronRight, LockKeyhole,
+  Sun, PanelLeftClose, PanelLeftOpen, X, TrendingUp, ChevronRight,
 } from 'lucide-react'
 import { Button } from './ui/button'
 
@@ -24,21 +24,23 @@ function Brand() {
 }
 
 function Sidebar({ action, close }: { action: ReactNode, close?: () => void }) {
+  const {profile} = useSession()
   return <>
     <div className="flex items-center justify-between px-4 h-20 shrink-0"><Brand />{action}</div>
     <nav aria-label="Main" className="px-3 pb-4">
       <NavLink to="/dashboard" onClick={close} title="Dashboard" aria-label="Dashboard">
         <LayoutDashboard /><span className="label">Dashboard</span>
       </NavLink>
+      {profile?.completed && future.slice(0,2).map(([name,Icon]) =>
+        <NavLink key={name} to={'/'+name.toLowerCase()} onClick={close} title={name} aria-label={name}>
+          <Icon/><span className="label">{name}</span>
+        </NavLink>)}
       <div className="label eyebrow mx-3 mt-7 mb-3">Coming soon</div>
-      {future.map(([name, Icon]) =>
+      {future.slice(profile?.completed ? 2 : 0).map(([name, Icon]) =>
         <button key={name} disabled title={name + ' · Coming soon'} aria-label={name + ' unavailable'}>
           <Icon /><span className="label">{name}</span>
         </button>)}
     </nav>
-    <div className="label mx-4 mt-auto mb-5 rounded-xl bg-secondary p-4 text-xs font-medium">
-      <LockKeyhole className="mb-2" /> Financial features are unavailable in this build.
-    </div>
   </>
 }
 

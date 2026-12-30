@@ -8,6 +8,7 @@ from app.health.service import Health, check_health
 from app.identity.authentication import initialize
 from app.identity.routes import router
 from app.infrastructure.database import database_engine
+from app.ledger.routes import router as ledger_router
 from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -53,7 +54,7 @@ def create_app(settings: Settings) -> FastAPI:
 
     api = FastAPI(title="SpendWise", version="1.0", lifespan=lifespan)
     api.add_middleware(CORSMiddleware, allow_origins=settings.origins,
-                       allow_methods=["GET", "POST", "PUT"], allow_headers=["Authorization", "Content-Type"])
+                       allow_methods=["GET", "POST", "PUT", "DELETE"], allow_headers=["Authorization", "Content-Type"])
 
     @api.middleware("http")
     async def guard(request: Request, call_next):
@@ -75,6 +76,7 @@ def create_app(settings: Settings) -> FastAPI:
 
     api.include_router(public)
     api.include_router(router)
+    api.include_router(ledger_router)
     return api
 
 

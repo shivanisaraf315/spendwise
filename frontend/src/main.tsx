@@ -7,6 +7,7 @@ import { AuthPage } from './features/identity/AuthPage'
 import { ProfilePage } from './features/identity/ProfilePage'
 import { SecurityPage, SettingsPage } from './features/identity/AccountPages'
 import { Dashboard } from './features/dashboard/Dashboard'
+import { Ledger } from './features/ledger/Ledger'
 import '@fontsource-variable/inter/index.css'
 import './styles.css'
 
@@ -35,6 +36,8 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/onboarding" element={<ProfilePage onboarding/>}/>
           </Route>
           <Route element={<Gate page="private"/>}>
+            <Route path="/accounts" element={<Ledger accounts />} />
+            <Route path="/transactions" element={<Ledger />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/profile" element={<ProfilePage />}/>
           </Route>

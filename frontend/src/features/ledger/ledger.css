@@ -1,0 +1,52 @@
+.ledger {
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ledger .panel {
+  background: var(--card);
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+.ledger .line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.ledger summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.ledger label {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  min-width: 0;
+}
+.ledger :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  padding: 0.7rem;
+  background: var(--background);
+  font-weight: 400;
+  font-size: 1rem;
+}
+.ledger dialog.editor {
+  margin: auto;
+  height: fit-content;
+  max-height: 90dvh;
+  width: 28rem;
+  padding: 1.5rem;
+  border-radius: 1rem;
+}
+.ledger button:disabled {
+  opacity: 0.5;
+}
+.ledger small {
+  color: var(--muted);
+}

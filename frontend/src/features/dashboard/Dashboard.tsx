@@ -37,13 +37,15 @@ export function Dashboard() {
             stroke="currentColor" opacity={0.65-i*0.018} fill="none" />)}
       </svg>
       <div className="relative max-w-md">
-        <span className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">Phase 2</span>
+        <span className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">Phase 3</span>
         <h2 className="mt-5 mb-2 font-semibold tracking-tight text-2xl sm:text-3xl break-words">
           {privateView && profile.display_name ? 'Welcome, ' + profile.display_name : 'Welcome to SpendWise'}
         </h2>
-        {privateView ? <p className="text-sm leading-6 text-white/90">
-          Your profile is saved. <Link className="underline font-semibold" to="/profile">Review your estimates</Link>
-        </p> : <p className="text-sm leading-6 text-white/85">Check your workspace connection and try both themes.</p>}
+        {privateView ? <div className="flex flex-wrap items-center gap-4 mt-4 text-sm font-semibold">
+          <Link className="rounded-lg bg-primary px-4 py-3 text-primary-foreground" to="/transactions">Transactions</Link>
+          <Link className="underline" to="/accounts">Accounts</Link>
+          <Link className="underline" to="/profile">Review your estimates</Link>
+        </div> : <p className="text-sm leading-6 text-white/85">Check your workspace connection and try both themes.</p>}
       </div>
     </section>
     <div className="flex flex-wrap items-center justify-between gap-3 mt-8 mb-4">

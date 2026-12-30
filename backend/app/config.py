@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = "development"
     cors_origins: list[str] | None = None
     database_url: SecretStr | None = None
+    neon_dns_resolver: str | None = None
     firebase_project_id: str | None = None
     google_application_credentials: SecretStr | None = None
     gemini_api_key: SecretStr | None = None

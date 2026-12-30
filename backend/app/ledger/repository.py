@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 
 import sqlalchemy as sa
 from app.identity.tables import profiles, users
+from app.planning.tables import payments
 from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
@@ -95,7 +96,24 @@ class Ledger:
             self.conn.execute(table.insert().values(uid=self.uid, id=key, **data))
         return {"revision": revision + 1}
 
+    def entries(self):
+        t = transactions.c
+        p = payments.c
+        query = (
+            sa.select(transactions, p.principal, p.interest)
+            .outerjoin(payments, sa.and_(t.uid == p.uid, t.id == p.entry))
+            .where(t.uid == self.uid, ~t.archived)
+        )
+        return self.conn.execute(query).mappings().all()
+
     def validate_entry(self, key, data, old):
+        if (old or data and data.get("original")) and self.conn.scalar(
+            sa.select(payments.c.id).where(
+                payments.c.uid == self.uid,
+                payments.c.entry.in_([key, (data or {}).get("original")]),
+            )
+        ):
+            raise HTTPException(409)
         t = transactions.c
         references = [t.original == key]
         if data and data.get("original"):

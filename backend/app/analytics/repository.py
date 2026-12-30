@@ -1,9 +1,25 @@
 import sqlalchemy as sa
 from app.ledger.tables import accounts, transactions
+from app.planning.tables import payments
+
+
+def financial_entries():
+    t = transactions.c
+    p = payments.c
+    return (
+        sa.select(
+            transactions,
+            sa.func.coalesce(p.principal, 0).label("principal"),
+            p.interest,
+        )
+        .outerjoin(payments, sa.and_(t.uid == p.uid, t.id == p.entry))
+        .subquery()
+    )
 
 
 def daily_activity(repo, start, end, account, category):
-    t = transactions.c
+    entries = financial_entries()
+    t = entries.c
     filters = [t.uid == repo.uid, ~t.archived, t.date.between(start, end)]
     if account:
         filters.append(sa.or_(t.account == account, t.destination == account))
@@ -12,9 +28,9 @@ def daily_activity(repo, start, end, account, category):
     query = (
         sa.select(
             t.date,
-            sa.func.sum(sa.case((t.kind == "expense", t.amount), else_=0)).label(
-                "expenses"
-            ),
+            sa.func.sum(
+                sa.case((t.kind == "expense", t.amount - t.principal), else_=0)
+            ).label("expenses"),
             sa.func.sum(sa.case((t.kind == "refund", t.amount), else_=0)).label(
                 "refunds"
             ),
@@ -28,7 +44,8 @@ def daily_activity(repo, start, end, account, category):
 
 def aggregates(repo, start, end, previous, account, category):
     """Keep each group on one side of both account cutoffs and each period boundary."""
-    t = transactions.c
+    entries = financial_entries()
+    t = entries.c
     source = accounts.alias("source")
     target = accounts.alias("target")
     eligible = [t.uid == repo.uid, ~t.archived, t.date <= end]
@@ -42,10 +59,11 @@ def aggregates(repo, start, end, previous, account, category):
             sa.func.count().label("size"),
             sa.func.min(t.date).label("first"),
             sa.func.max(t.date).label("date"),
-            sa.func.max(t.amount).label("peak"),
+            sa.func.sum(t.principal).label("principal"),
+            sa.func.max(t.amount - t.principal).label("peak"),
         )
         .select_from(
-            transactions.join(
+            entries.join(
                 source, sa.and_(source.c.uid == t.uid, source.c.id == t.account)
             ).outerjoin(
                 target, sa.and_(target.c.uid == t.uid, target.c.id == t.destination)
@@ -75,6 +93,7 @@ def aggregates(repo, start, end, previous, account, category):
                 t.description,
                 t.category,
                 t.destination,
+                t.interest,
             )
             .where(*eligible, t.date >= start)
             .order_by(t.date.desc(), t.id.desc())

@@ -20,6 +20,10 @@ The product batches below retain their original planning labels. Phase 2 covers 
 
 The requested implementation sequence covers F06–F09 and their manual categories, paired transfers and linked refunds. [Local and Neon verification](LEDGER.md) tracks acceptance. F15, F16, imports, planning, AI and other later work remain separate. The proposed release batches below retain their original labels and all 44 feature IDs.
 
+## Phase 5A — Savings, goals, loans and emergency coverage
+
+The owner requested the planning capabilities of F15 and F21–F23 after checkpoint 10c5967. [Implementation and acceptance notes](PHASE5A.md) cover earmarks, partial payments, repayment schedules and emergency coverage. The historical batches and original feature IDs below remain intact. Purchase simulations, stress tests and Gemini are outside this change.
+
 ## Phase 4 — Dashboard, analytics and optional CSV
 
 The owner-requested development sequence includes ledger-based F16–F18, generic CSV intake and review for F10–F12, category mapping, safe retries of skipped rows, daily heatmaps and factual comparisons. See [formulas, API contracts, limits and QA](PHASE4.md). The original planning tables below preserve F01–F44. Broader dependencies such as F13 merchant rules, F15 loan schedules, F34 anomaly detection and F35 personalized recommendations remain separate. Technical checks are available on the service status page.

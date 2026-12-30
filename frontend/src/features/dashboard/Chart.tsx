@@ -30,6 +30,7 @@ type ChartProps = {
   labels: string[]
   lines: Line[]
   type: 'bar' | 'scatter' | 'pie'
+  center?: string
   total?: string | null
   rate?: boolean
 }
@@ -46,7 +47,15 @@ const palette = (dark: boolean) => [
   '#ab9b50',
 ]
 
-export function Chart({ title, labels, lines, type, rate, total }: ChartProps) {
+export function Chart({
+  title,
+  labels,
+  lines,
+  type,
+  rate,
+  total,
+  center,
+}: ChartProps) {
   const { dark } = useSession()
   const navigate = useNavigate()
   const ref = useRef<HTMLDivElement>(null)
@@ -241,7 +250,7 @@ export function Chart({ title, labels, lines, type, rate, total }: ChartProps) {
                 />
                 {type === 'pie' && !error && (
                   <div className="donut">
-                    <small>Net spend</small>
+                    <small>{center ?? 'Net spend'}</small>
                     <b
                       style={{
                         fontSize:
@@ -274,7 +283,9 @@ export function Chart({ title, labels, lines, type, rate, total }: ChartProps) {
             </div>
           )}
           <details>
-            <summary>View data and transactions</summary>
+            <summary>
+              {center ? 'View breakdown' : 'View data and transactions'}
+            </summary>
             <div className="overflow-auto max-h-64">
               <table>
                 <thead>

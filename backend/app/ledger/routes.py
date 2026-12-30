@@ -92,7 +92,7 @@ def ledger(
         repo.defaults()
         bank = repo.rows(accounts)
         cats = repo.rows(categories)
-        entries = [t for t in repo.rows(transactions).values() if not t.archived]
+        entries = repo.entries()
     balances, summary = calculate(bank, entries, start, end)
     refunded = {}
     for t in entries:

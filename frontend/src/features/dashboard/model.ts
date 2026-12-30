@@ -67,6 +67,7 @@ export type Report = {
     account: string
     destination: string | null
     kind: string
+    interest?: string | null
     description: string
     amount: string
     date: string

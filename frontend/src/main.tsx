@@ -13,6 +13,7 @@ import '@fontsource-variable/inter/index.css'
 import './styles.css'
 
 const client = new QueryClient()
+const Planning = lazy(()=>import('./features/planning/Planning'))
 const Ledger = lazy(() => import('./features/ledger/Ledger').then(module => ({default:module.Ledger})))
 const ImportPage = lazy(() => import('./features/imports/ImportPage').then(module => ({default:module.ImportPage})))
 function LedgerPage({accounts = false}: {accounts?: boolean}) {
@@ -42,6 +43,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/onboarding" element={<ProfilePage onboarding/>}/>
           </Route>
           <Route element={<Gate page="private"/>}>
+            {['savings','loans'].map(page=><Route key={page} path={'/'+page} element={<Suspense fallback={<p role="status">Loading plans…</p>}><Planning key={page} loans={page==='loans'}/></Suspense>}/>)}
             <Route path="/accounts" element={<LedgerPage key="accounts" accounts />} />
             <Route path="/transactions" element={<LedgerPage key="transactions" />} />
             <Route path="/dashboard" element={<Dashboard />} />

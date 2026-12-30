@@ -11,6 +11,7 @@ from app.identity.routes import router
 from app.imports.routes import router as imports_router
 from app.infrastructure.database import database_engine
 from app.ledger.routes import router as ledger_router
+from app.planning.routes import router as planning_router
 from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -81,6 +82,7 @@ def create_app(settings: Settings) -> FastAPI:
     api.include_router(ledger_router)
     api.include_router(analytics_router)
     api.include_router(imports_router)
+    api.include_router(planning_router)
     return api
 
 

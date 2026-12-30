@@ -9,6 +9,10 @@ Use a verified test identity with synthetic records. Do not paste credentials or
 3. Open Import CSV from Dashboard or Transactions. Download the synthetic example. Choose an account, check the detected debit and credit columns and preview. Check flagged rows individually. Edit a field and recheck the preview. Cancel and check that no transactions appeared. Repeat and explicitly confirm selected rows. Reload history and upload the same file again. The retry should add zero rows.
 4. Open the service status page for API and database diagnostics. The dashboard uses authenticated financial data only.
 
+## Phase 5A reporting extension
+
+The dashboard shows [current loan and goal information](PHASE5A.md) separately from the selected historical period. Net position retains its original account and card definition. Daily, category and period spending include only the interest portion of linked loan debits. The full debit still affects cash flow.
+
 ## Analytics contract
 
 All API paths below use the /api/v1 prefix and the verified Firebase bearer token. Owner scope comes from the token. The account dropdown and profile timezone control are unchanged.

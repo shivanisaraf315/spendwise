@@ -101,7 +101,7 @@ def calculate(accounts, entries, start=None, end=None, *, account=None, category
             key = {"refund": "refunds", "income": "income", "expense": "expenses"}[
                 t.kind
             ]
-            totals[key] += t.amount
+            totals[key] += t.amount - (getattr(t, "principal", None) or 0)
         change = t.amount if t.kind in ("income", "refund") else -t.amount
         for key, delta in [(t.account, change), (t.destination, -change)]:
             if key is None:

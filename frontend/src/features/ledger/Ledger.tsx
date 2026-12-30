@@ -346,7 +346,14 @@ export function Ledger({ accounts = false }: { accounts?: boolean }) {
                     {t.kind} · {inr(t.amount!)}
                   </span>
                 </div>
-                {actions('transactions', t)}
+                {t.interest != null ? (
+                  <small>
+                    Loan repayment · {inr(t.principal!)} principal ·{' '}
+                    {inr(t.interest)} interest
+                  </small>
+                ) : (
+                  actions('transactions', t)
+                )}
               </article>
             ))}
           </div>

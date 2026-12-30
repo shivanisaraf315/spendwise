@@ -2,6 +2,10 @@
 
 Phase 4 adds [reporting and CSV provenance](PHASE4.md) over these contracts. Manual posting and date limits now use the owner's profile timezone. The history endpoint also supports `kind=spending` for expenses with their refunds and `uncategorized=true` for uncategorized spending.
 
+## Phase 5A extension
+
+[Loan payments](PHASE5A.md) reference a single expense debit, either existing or created atomically. The transaction amount is gross cash outflow. Subtract the linked principal when computing economic expenses. The payment split is immutable and linked debits cannot be refunded, deleted or edited independently. Goal and emergency earmarks never post transactions.
+
 ## Manual acceptance
 
 Use a verified test identity and synthetic records only. Check which database the server uses before entering anything. A local database has independent profiles, even with the same Firebase login. Local records do not sync to Neon.

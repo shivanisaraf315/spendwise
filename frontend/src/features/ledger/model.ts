@@ -9,6 +9,8 @@ export type Row = {
   as_of?: string
   opening?: string
   balance?: string
+  principal?:string|null
+  interest?:string|null
   amount?: string
   description?: string
   external_id?: string

@@ -2,7 +2,9 @@
 
 SpendWise is a planned personal finance platform for Indian users. It will help people track spending, understand cash flow and test how a purchase or income shock would affect their savings.
 
-**Phase 4 is ready for review.** After [identity and onboarding](docs/IDENTITY.md), create [Accounts](http://localhost:5173/accounts), enter [Transactions](http://localhost:5173/transactions) manually or review an [optional CSV](http://localhost:5173/imports). Open the [Dashboard](http://localhost:5173/dashboard) and [Analytics](http://localhost:5173/analytics) to reconcile totals and explore activity. See the [ledger](docs/LEDGER.md) and [reporting and import guide](docs/PHASE4.md). Use synthetic records until release checks pass.
+**Phase 5A is ready for manual review.** Open [Savings & Goals](http://localhost:5173/savings) to allocate funds and check emergency coverage. [Loans & EMI](http://localhost:5173/loans) supports existing loan tracking, a read-only calculator and linked payments. Read [planning rules and QA](docs/PHASE5A.md) before entering data.
+
+ After [identity and onboarding](docs/IDENTITY.md), create [Accounts](http://localhost:5173/accounts), enter [Transactions](http://localhost:5173/transactions) manually or review an [optional CSV](http://localhost:5173/imports). Open the [Dashboard](http://localhost:5173/dashboard) and [Analytics](http://localhost:5173/analytics) to reconcile totals and explore activity. See the [ledger](docs/LEDGER.md) and [reporting and import guide](docs/PHASE4.md). Use synthetic records until release checks pass.
 
 ## Run locally on Windows
 
@@ -38,7 +40,7 @@ Open [SpendWise](http://localhost:5173/) or [service status](http://localhost:51
 For a fresh checkout copy the [backend example](backend/.env.example) and [frontend example](frontend/.env.example) to `.env` in their respective directories, edit locally and restart. Never overwrite existing credentials. Never put secrets in Vite variables. The browser receives every exposed `VITE_*` value.
 
 - `VITE_API_URL` includes `/api/v1`. Set `CORS_ORIGINS` to a JSON array of exact frontend origins. Outside development, no origins are allowed by default.
-- Set `DATABASE_URL` to the intended Neon PostgreSQL URL with TLS. From backend with the virtual environment active run `python -m alembic current`, `python -m alembic upgrade head` and `python -m alembic check`. Confirm head `0004_review`. This adds optional expense classifications and accepted CSV row numbers to the import history introduced by `0003_imports`.
+- Set `DATABASE_URL` to the intended Neon PostgreSQL URL with TLS. From backend with the virtual environment active run `python -m alembic current`, `python -m alembic upgrade head` and `python -m alembic check`. Confirm head `0005_planning`. This adds the five planning tables required for the ledger, dashboard and analytics queries. Apply before restarting the API.
 - If the default resolver refuses Neon lookups, set `NEON_DNS_RESOLVER` in the ignored backend environment file to a trusted DNS resolver hostname reachable over IPv4. Each new Neon connection queries that resolver for the endpoint, preserves its hostname for TLS verification and uses the configured CA bundle or certifi. Lookup failure stops the connection. Leave this optional setting empty to use normal system DNS. Restart the backend after changes and check for shell environment overrides.
 - Configure `FIREBASE_PROJECT_ID` and an absolute `GOOGLE_APPLICATION_CREDENTIALS` path outside the repository. Provide the matching Firebase public web configuration in the frontend. Enable Email/Password and Google and authorize localhost. FCM and Gemini settings remain unused.
 

@@ -1,0 +1,179 @@
+.planning .pair,
+.planGrid {
+  align-items: start;
+}
+.planStack,
+.planGrid,
+.planCard {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.planGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
+}
+.planning .planCard h2 {
+  font-size: 1.2rem;
+  margin: 0;
+}
+.planCard strong {
+  font-size: 1.3rem;
+  letter-spacing: -0.035em;
+}
+.pill {
+  font-weight: 600;
+  font-size: 0.77rem;
+  background: var(--secondary);
+  padding: 0.45rem 0.75rem;
+  border-radius: 2rem;
+}
+.meter,
+.actions,
+.actions button {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+}
+.actions {
+  flex-wrap: wrap;
+}
+.actions button:not(.bg-primary) {
+  color: var(--highlight);
+  padding: 0.45rem;
+  font-weight: 600;
+}
+.actions button:hover {
+  text-decoration: underline;
+}
+.meter {
+  margin-top: 0.55rem;
+}
+.meter progress {
+  width: 100%;
+  min-width: 0;
+  height: 0.7rem;
+  border: none;
+  border-radius: 2rem;
+  background: var(--secondary);
+  overflow: hidden;
+  accent-color: var(--highlight);
+}
+.meter progress::-webkit-progress-bar {
+  background: var(--secondary);
+}
+.meter progress::-webkit-progress-value {
+  background: var(--highlight);
+  border-radius: 2rem;
+}
+.facts,
+.fieldPair {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.facts dt {
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+.facts dd {
+  font-weight: 650;
+  margin-top: 0.2rem;
+}
+.planDialog {
+  margin: auto;
+  width: min(30rem, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  padding: 1.4rem;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+.planDialog::backdrop {
+  background: #071f19a6;
+}
+.planDialog label,
+.planDialog input {
+  min-width: 0;
+}
+.planDialog input[readonly] {
+  opacity: 0.75;
+}
+.schedule {
+  overflow: auto;
+  max-height: 20rem;
+}
+.schedule th {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+}
+.planCard .chart {
+  padding: 0.5rem;
+  border: 0;
+  box-shadow: none;
+}
+@media (max-width: 500px) {
+  .fieldPair {
+    grid-template-columns: 1fr;
+  }
+  .planDialog {
+    padding: 1rem;
+  }
+  .actions {
+    gap: 0.4rem;
+  }
+  .planCard .item small {
+    width: 100%;
+  }
+}
+.meter b {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.loanCard {
+  container-type: inline-size;
+}
+.loanBody {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+@container (min-width: 45rem) {
+  .loanBody:has(.chart) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+@container (max-width: 34rem) {
+  .schedule thead {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+  }
+  .schedule tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--border);
+    padding: 0.6rem 0;
+  }
+  .finance .schedule td {
+    white-space: normal;
+    border: none;
+    padding: 0.25rem;
+  }
+  .schedule td:first-child {
+    grid-column: span 2;
+    font-weight: 700;
+  }
+  .schedule td[data-heading]::before {
+    content: attr(data-heading);
+    display: block;
+    opacity: 0.8;
+    font-size: 0.72rem;
+  }
+}

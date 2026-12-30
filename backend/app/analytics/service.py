@@ -132,7 +132,9 @@ def report(bank, cats, rows, recent, period, bounds, account, category, daily):
     spending = defaultdict(lambda: ZERO)
     for r in current:
         if r.kind in ("expense", "refund"):
-            spending[r.category] += r.amount if r.kind == "expense" else -r.amount
+            spending[r.category] += (
+                r.amount - r.principal if r.kind == "expense" else -r.amount
+            )
     breakdown = [
         {
             "id": key,

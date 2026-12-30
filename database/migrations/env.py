@@ -3,6 +3,7 @@ from app.config import Settings
 from app.identity import tables  # noqa: F401
 from app.infrastructure.database import database_engine, metadata
 from app.ledger import tables as ledger_tables  # noqa: F401
+from app.planning import tables as planning_tables  # noqa: F401
 
 engine = database_engine(Settings())
 if engine is None:

@@ -1,3 +1,4 @@
+import { PlanSummary } from '../planning/Summary'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -33,7 +34,7 @@ import {
 import './finance.css'
 
 const definitions = {
-  net: 'Assets less card balances at the end of the period.',
+  net: 'Assets less card balances at period end. Loans are shown separately.',
   income: 'Recorded income excludes transfers and refunds.',
   expenses: 'Purchases less linked refunds in this period.',
   rate: 'Economic surplus divided by income. Requires positive income.',
@@ -326,6 +327,7 @@ export function Dashboard({ analytics = false }: { analytics?: boolean }) {
               <span>No comparable prior period</span>
             )}
           </div>
+          {!analytics && <PlanSummary />}
           <Visuals
             r={r}
             account={account}
@@ -367,7 +369,10 @@ export function Dashboard({ analytics = false }: { analytics?: boolean }) {
                             r.accounts.find((a) => a.id === t.destination)?.name
                           : (r.categories.find((c) => c.id === t.category)
                               ?.name ?? 'Uncategorized')}{' '}
-                        · {t.kind}
+                        ·{' '}
+                        {t.interest != null
+                          ? 'loan payment · interest ' + inr(t.interest)
+                          : t.kind}
                       </small>
                     </div>
                     <b className={'flow-' + t.kind}>

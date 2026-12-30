@@ -3,10 +3,12 @@ from contextlib import asynccontextmanager
 from typing import Annotated
 
 import firebase_admin
+from app.analytics.routes import router as analytics_router
 from app.config import Settings
 from app.health.service import Health, check_health
 from app.identity.authentication import initialize
 from app.identity.routes import router
+from app.imports.routes import router as imports_router
 from app.infrastructure.database import database_engine
 from app.ledger.routes import router as ledger_router
 from fastapi import APIRouter, Depends, FastAPI, Request, Response
@@ -77,6 +79,8 @@ def create_app(settings: Settings) -> FastAPI:
     api.include_router(public)
     api.include_router(router)
     api.include_router(ledger_router)
+    api.include_router(analytics_router)
+    api.include_router(imports_router)
     return api
 
 

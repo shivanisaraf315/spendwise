@@ -1,5 +1,7 @@
 # Phase 3 Financial Core
 
+Phase 4 adds [reporting and CSV provenance](PHASE4.md) over these contracts. Manual posting and date limits now use the owner's profile timezone. The history endpoint also supports `kind=spending` for expenses with their refunds and `uncategorized=true` for uncategorized spending.
+
 ## Manual acceptance
 
 Use a verified test identity and synthetic records only. Check which database the server uses before entering anything. A local database has independent profiles, even with the same Firebase login. Local records do not sync to Neon.

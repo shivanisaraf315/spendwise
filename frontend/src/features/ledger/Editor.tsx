@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
+import { dateForZone } from '../identity/model'
+import { useSession } from '../identity/Session'
 import {
   inr,
   paise,
-  today,
   validMoney,
   type Draft,
   type Snapshot,
@@ -22,6 +23,8 @@ export function Editor({
   save: (id: string, kind: string, body?: unknown) => Promise<void>
 }) {
   const { row, resource, remove } = draft
+  const { profile } = useSession()
+  const today = dateForZone(profile!.timezone)
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     dialog.current?.showModal()
@@ -75,11 +78,7 @@ export function Editor({
                 'Enter up to 14 digits and two decimal places. Transactions must be positive.',
               )
             if (!tx && !fields.name.trim()) return setError('Enter a name.')
-            if (
-              refund &&
-              row.remaining &&
-              paise(amount) > paise(row.remaining)
-            )
+            if (refund && row.remaining && paise(amount) > paise(row.remaining))
               return setError('Amount exceeds the refundable balance.')
           }
           setBusy(true)
@@ -91,6 +90,9 @@ export function Editor({
                 ? undefined
                 : {
                     ...fields,
+                    ...(!bank && !tx
+                      ? { classification: fields.classification || null }
+                      : {}),
                     kind,
                     ...(tx
                       ? {
@@ -144,6 +146,19 @@ export function Editor({
                   </select>
                 </label>
               )}
+              {!tx && !bank && kind === 'expense' && (
+                <label>
+                  Spending class
+                  <select
+                    name="classification"
+                    defaultValue={row.classification ?? ''}
+                  >
+                    <option value="">Unclassified</option>
+                    <option value="essential">Essential</option>
+                    <option value="discretionary">Discretionary</option>
+                  </select>
+                </label>
+              )}
               {!tx && (
                 <label>
                   Name
@@ -175,7 +190,7 @@ export function Editor({
                     <input
                       type="date"
                       required
-                      max={today()}
+                      max={today}
                       name="as_of"
                       value={asOf}
                       onChange={(event) => setAsOf(event.target.value)}
@@ -257,9 +272,9 @@ export function Editor({
                       type="date"
                       required
                       min={refund && !row.id ? row.date : undefined}
-                      max={today()}
+                      max={today}
                       name="date"
-                      defaultValue={row.id ? row.date : today()}
+                      defaultValue={row.id ? row.date : today}
                     />
                   </label>
                   <label>

@@ -4,6 +4,7 @@ export type Row = {
   kind: string
   archived: boolean
   name?: string
+  classification?: 'essential' | 'discretionary' | null
   builtin?: boolean
   as_of?: string
   opening?: string
@@ -27,10 +28,6 @@ export type Snapshot = {
 }
 export type Resource = 'accounts' | 'categories' | 'transactions'
 export type Draft = { resource: Resource; row: Partial<Row>; remove?: boolean }
-export const today = () =>
-  new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(
-    new Date(),
-  )
 export const displayDate = (s: string) => s.split('-').reverse().join('/')
 export function inr(value: string) {
   const [whole, fraction = ''] = value.replace(/^-/, '').split('.')

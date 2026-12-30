@@ -2,7 +2,7 @@
 
 SpendWise is a planned personal finance platform for Indian users. It will help people track spending, understand cash flow and test how a purchase or income shock would affect their savings.
 
-**Phase 3 Financial Core is connected to Neon.** After [identity and onboarding](docs/IDENTITY.md), open [Accounts](http://localhost:5173/accounts) and [Transactions](http://localhost:5173/transactions). Use synthetic records until release checks pass. The dashboard retains its service checks. Imports, simulations, messaging and deployment remain pending. See the [ledger contracts and verification record](docs/LEDGER.md).
+**Phase 4 is ready for review.** After [identity and onboarding](docs/IDENTITY.md), create [Accounts](http://localhost:5173/accounts), enter [Transactions](http://localhost:5173/transactions) manually or review an [optional CSV](http://localhost:5173/imports). Open the [Dashboard](http://localhost:5173/dashboard) and [Analytics](http://localhost:5173/analytics) to reconcile totals and explore activity. See the [ledger](docs/LEDGER.md) and [reporting and import guide](docs/PHASE4.md). Use synthetic records until release checks pass.
 
 ## Run locally on Windows
 
@@ -21,7 +21,7 @@ python -m uvicorn app.main:app --no-access-log
 On subsequent runs, activate the existing environment and start Uvicorn. If activation is restricted, use `.\.venv\Scripts\python.exe` in place of `python`. The pinned requirements reflect the verified Windows environment.
 
 - [Health](http://127.0.0.1:8000/api/v1/health) returns HTTP 200 with `{"status":"ok","database":"not_configured"}` by default. A failed configured probe returns HTTP 503 and a degraded status.
-- [Swagger UI](http://127.0.0.1:8000/docs) and [OpenAPI schema](http://127.0.0.1:8000/openapi.json) describe health, identity and profile routes.
+- [Swagger UI](http://127.0.0.1:8000/docs) and [OpenAPI schema](http://127.0.0.1:8000/openapi.json) list service, identity, ledger, analytics and import routes. The import request is size-limited while streaming. See [its JSON contract](docs/PHASE4.md).
 
 ### Frontend
 
@@ -38,7 +38,7 @@ Open [SpendWise](http://localhost:5173/) or [service status](http://localhost:51
 For a fresh checkout copy the [backend example](backend/.env.example) and [frontend example](frontend/.env.example) to `.env` in their respective directories, edit locally and restart. Never overwrite existing credentials. Never put secrets in Vite variables. The browser receives every exposed `VITE_*` value.
 
 - `VITE_API_URL` includes `/api/v1`. Set `CORS_ORIGINS` to a JSON array of exact frontend origins. Outside development, no origins are allowed by default.
-- Set `DATABASE_URL` to the intended Neon PostgreSQL URL with TLS. From backend with the virtual environment active run `python -m alembic current`, `python -m alembic upgrade head` and `python -m alembic check`. Confirm head `0002_ledger` before using the ledger. This revision adds three tables after `0001_identity` and has been verified on Neon.
+- Set `DATABASE_URL` to the intended Neon PostgreSQL URL with TLS. From backend with the virtual environment active run `python -m alembic current`, `python -m alembic upgrade head` and `python -m alembic check`. Confirm head `0004_review`. This adds optional expense classifications and accepted CSV row numbers to the import history introduced by `0003_imports`.
 - If the default resolver refuses Neon lookups, set `NEON_DNS_RESOLVER` in the ignored backend environment file to a trusted DNS resolver hostname reachable over IPv4. Each new Neon connection queries that resolver for the endpoint, preserves its hostname for TLS verification and uses the configured CA bundle or certifi. Lookup failure stops the connection. Leave this optional setting empty to use normal system DNS. Restart the backend after changes and check for shell environment overrides.
 - Configure `FIREBASE_PROJECT_ID` and an absolute `GOOGLE_APPLICATION_CREDENTIALS` path outside the repository. Provide the matching Firebase public web configuration in the frontend. Enable Email/Password and Google and authorize localhost. FCM and Gemini settings remain unused.
 
@@ -48,7 +48,7 @@ From backend with the virtual environment active, run `python -m pip check`, `py
 
 With both servers running on the default ports, run `node tests/browser.cjs` from the root with Chrome installed and Playwright resolvable by Node. The local check used Playwright 1.62.1 via `NODE_PATH`. It checks real HTTP traffic, themes, three viewport sizes, keyboard navigation and offline recovery. GitHub Actions runs on pushes, pull requests and manual dispatch. Its credential-free checks cover lint, tests, type checking and build. Run the isolated Neon and Auth emulator suites separately as described in [identity verification](docs/IDENTITY.md).
 
-New and reset passwords use 8–128 characters with no required character types. To check persistence, save a draft, reload and sign back in. Complete onboarding, choose **Review your estimates**, save an edit, then repeat the reload and login checks. The UI confirms a save only after reading back the new revision.
+New and reset passwords use 8–128 characters with no required character types. To check persistence, save a draft, reload and sign back in. Complete onboarding, choose **My Profile** in the account menu, save an edit, then repeat the reload and login checks.
 
 ## Planned experience
 

@@ -80,7 +80,8 @@ def ledger(
     q: str = Query("", max_length=100),
     account: UUID | None = None,
     category: UUID | None = None,
-    kind: Literal["income", "expense", "refund", "transfer"] | None = None,
+    uncategorized: bool = False,
+    kind: Literal["income", "expense", "refund", "transfer", "spending"] | None = None,
     start: date | None = None,
     end: date | None = None,
     sort: Literal["newest", "oldest", "highest", "lowest"] = "newest",
@@ -102,7 +103,15 @@ def ledger(
         for t in entries
         if (not account or account in (t.account, t.destination))
         and (not category or category == t.category)
-        and (not kind or kind == t.kind)
+        and (
+            not uncategorized
+            or (t.category is None and t.kind in ("expense", "refund"))
+        )
+        and (
+            not kind
+            or kind == t.kind
+            or (kind == "spending" and t.kind in ("expense", "refund"))
+        )
         and (not start or t.date >= start)
         and (not end or t.date <= end)
         and q.casefold()

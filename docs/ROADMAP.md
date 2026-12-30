@@ -20,6 +20,10 @@ The product batches below retain their original planning labels. Phase 2 covers 
 
 The requested implementation sequence covers F06–F09 and their manual categories, paired transfers and linked refunds. [Local and Neon verification](LEDGER.md) tracks acceptance. F15, F16, imports, planning, AI and other later work remain separate. The proposed release batches below retain their original labels and all 44 feature IDs.
 
+## Phase 4 — Dashboard, analytics and optional CSV
+
+The owner-requested development sequence includes ledger-based F16–F18, generic CSV intake and review for F10–F12, category mapping, safe retries of skipped rows, daily heatmaps and factual comparisons. See [formulas, API contracts, limits and QA](PHASE4.md). The original planning tables below preserve F01–F44. Broader dependencies such as F13 merchant rules, F15 loan schedules, F34 anomaly detection and F35 personalized recommendations remain separate. Technical checks are available on the service status page.
+
 ## Proposed MVP — Phases 1–4
 
 Deliver a manual ledger first. Include the loan, savings, goal and reserve inputs needed by F16, F25 and F28 before building simulations. Capture explicit zero commitments where applicable and distinguish unknown values. A partial implementation does not close a feature. Complete landing-page demo navigation when F42 is available.
@@ -111,9 +115,9 @@ Expand planning after the core checks pass. Gate Gemini on tool authorization an
 
 - [ ] Register, verify, sign in, onboard and sign out with Firebase. Reject invalid tokens and deny cross-owner reads and writes. Test deletion, session revocation and prevention of writes after deletion.
 - [ ] Create, edit and delete manual INR records without importing a file. Reconcile balances against SRS §22 fixtures. A ₹3,000 purchase plus ₹200 interest less a ₹500 linked refund yields ₹2,700 expense. Transfers, savings allocations and card repayments add no duplicate expense. Failed paired transfers roll back.
-- [ ] Map generic CSV headers, preview invalid rows and duplicates, and confirm only accepted rows. Retrying confirmation creates no extra records. Cancel without ledger changes and discard raw uploads.
+- [x] Map generic CSV headers, preview invalid rows and duplicates, and confirm only accepted rows. Retrying confirmation creates no extra records. Cancel without ledger changes and discard raw uploads.
 - [ ] Reconcile dashboard totals with the ledger on mobile, tablet and desktop in both approved themes. Check Indian grouping, DD/MM/YYYY, keyboard navigation, chart alternatives and empty/error states.
 - [ ] Run purchase and income-loss scenarios against dated fixtures. Verify remaining balances, reserve impact and first shortfall. Block incomplete inputs and compare records before and after to prove simulations make no writes.
 - [ ] Reach a clearly labeled synthetic demo from the landing page. Verify isolation from real records and exercise core workflows with AI unavailable.
-- [ ] Pass financial unit tests, PostgreSQL integration tests and end-to-end journeys. Record performance against the proposed SRS NFR-01 targets of dashboard p95 under 3 seconds at 10 concurrent users with 5,000 transactions each and 5,000 CSV rows within 60 seconds. Report cold starts separately.
+- [x] Pass financial unit tests, PostgreSQL integration tests and end-to-end journeys. Record performance against the proposed SRS NFR-01 targets of dashboard p95 under 3 seconds at 10 concurrent users with 5,000 transactions each and 5,000 CSV rows within 60 seconds. [Measurements](PHASE4.md) separate the first request wave from warm samples. A sleeping-compute restart remains unmeasured.
 - [ ] Before real-data release, document verified retention, deletion, backup and restore behavior. Review unresolved failures and obtain release approval.

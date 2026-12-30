@@ -1,8 +1,10 @@
 from contextlib import contextmanager
+from datetime import datetime
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 import sqlalchemy as sa
-from app.identity.tables import users
+from app.identity.tables import profiles, users
 from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
@@ -14,11 +16,13 @@ class Ledger:
         self.conn = conn
         self.uid = uid
         # Serialize checks and mutations for one owner, including concurrent partial refunds.
-        if not conn.scalar(
-            sa.select(users.c.uid)
+        self.timezone = conn.scalar(
+            sa.select(profiles.c.timezone)
+            .join(users, users.c.uid == profiles.c.uid)
             .where(users.c.uid == uid, users.c.verified)
-            .with_for_update()
-        ):
+            .with_for_update(of=users)
+        )
+        if not self.timezone:
             raise HTTPException(403)
 
     def rows(self, table):
@@ -55,8 +59,18 @@ class Ledger:
                     )
 
     def save(self, table, key, revision, data=None):
+        if data and table in (transactions, accounts):
+            posted = data["date" if table is transactions else "as_of"]
+            if posted > datetime.now(ZoneInfo(self.timezone)).date():
+                raise HTTPException(422)
         self.defaults()
-        old = self.rows(table).get(key)
+        old = (
+            self.conn.execute(
+                table.select().where(table.c.uid == self.uid, table.c.id == key)
+            )
+            .mappings()
+            .first()
+        )
         if old and (old.archived or old.get("builtin")):
             raise HTTPException(409)
         if revision == 0 and old and data and all(old[k] == v for k, v in data.items()):
@@ -82,7 +96,17 @@ class Ledger:
         return {"revision": revision + 1}
 
     def validate_entry(self, key, data, old):
-        rows = [t for t in self.rows(transactions).values() if not t.archived]
+        t = transactions.c
+        references = [t.original == key]
+        if data and data.get("original"):
+            references.extend(
+                [t.id == data["original"], t.original == data["original"]]
+            )
+        rows = self.conn.execute(
+            transactions.select().where(
+                t.uid == self.uid, ~t.archived, sa.or_(*references)
+            )
+        ).all()
         linked = [t for t in rows if t.original == key]
         if linked and (
             not data

@@ -36,6 +36,10 @@ categories = sa.Table(
     metadata,
     *named(),
     sa.Column("builtin", sa.Boolean, nullable=False, server_default=sa.false()),
+    sa.Column("classification", sa.String(16)),
+    sa.CheckConstraint(
+        "classification IS NULL OR (kind='expense' AND classification IN ('essential','discretionary'))"
+    ),
     sa.CheckConstraint("kind IN ('income','expense')"),
 )
 sa.Index(
@@ -55,6 +59,29 @@ def reference(key, table, required=False):
     ]
 
 
+imports = sa.Table(
+    "sw_imports",
+    metadata,
+    sa.Column("uid", sa.ForeignKey(users.c.uid), primary_key=True),
+    sa.Column("id", sa.UUID, primary_key=True),
+    sa.Column("account", sa.UUID, nullable=False),
+    sa.Column("digest", sa.String(64), nullable=False),
+    sa.Column("accepted", sa.Integer, nullable=False),
+    sa.Column("accepted_rows", sa.ARRAY(sa.Integer)),
+    sa.CheckConstraint("accepted_rows IS NULL OR cardinality(accepted_rows)=accepted"),
+    sa.Column("total", sa.Integer, nullable=False),
+    sa.Column(
+        "created_at",
+        sa.DateTime(timezone=True),
+        nullable=False,
+        server_default=sa.func.now(),
+    ),
+    sa.ForeignKeyConstraint(["uid", "account"], ["sw_accounts.uid", "sw_accounts.id"]),
+    sa.UniqueConstraint("uid", "account", "digest"),
+    sa.CheckConstraint("accepted > 0 AND accepted <= total AND total <= 5000"),
+    sa.Index("ix_import_history", "uid", "created_at"),
+)
+
 transactions = sa.Table(
     "sw_transactions",
     metadata,
@@ -68,6 +95,7 @@ transactions = sa.Table(
     *reference("destination", "sw_accounts"),
     *reference("category", "sw_categories"),
     *reference("original", "sw_transactions"),
+    *reference("import_id", "sw_imports"),
     sa.Index("ix_tx_history", "uid", "date", "id"),
     sa.CheckConstraint("""amount > 0 AND kind IN ('income','expense','transfer','refund')
 AND (kind='transfer')=(destination IS NOT NULL) AND destination IS DISTINCT FROM account

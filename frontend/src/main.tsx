@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client'
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Link } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Layout } from './components/Layout'
@@ -7,11 +8,16 @@ import { AuthPage } from './features/identity/AuthPage'
 import { ProfilePage } from './features/identity/ProfilePage'
 import { SecurityPage, SettingsPage } from './features/identity/AccountPages'
 import { Dashboard } from './features/dashboard/Dashboard'
-import { Ledger } from './features/ledger/Ledger'
+import { Status } from './features/dashboard/Status'
 import '@fontsource-variable/inter/index.css'
 import './styles.css'
 
 const client = new QueryClient()
+const Ledger = lazy(() => import('./features/ledger/Ledger').then(module => ({default:module.Ledger})))
+const ImportPage = lazy(() => import('./features/imports/ImportPage').then(module => ({default:module.ImportPage})))
+function LedgerPage({accounts = false}: {accounts?: boolean}) {
+  return <Suspense fallback={<p role="status">Loading ledger…</p>}><Ledger accounts={accounts} /></Suspense>
+}
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={client}>
     <BrowserRouter><SessionProvider>
@@ -27,7 +33,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/verify" element={<AuthPage mode="verify"/>}/>
         </Route>
         <Route element={<Layout />}>
-          <Route path="/status" element={<Dashboard />} />
+          <Route path="/status" element={<Status />} />
           <Route element={<Gate page="account"/>}>
             <Route path="/account/security" element={<SecurityPage />}/>
             <Route path="/settings" element={<SettingsPage />}/>
@@ -36,9 +42,11 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/onboarding" element={<ProfilePage onboarding/>}/>
           </Route>
           <Route element={<Gate page="private"/>}>
-            <Route path="/accounts" element={<Ledger accounts />} />
-            <Route path="/transactions" element={<Ledger />} />
+            <Route path="/accounts" element={<LedgerPage key="accounts" accounts />} />
+            <Route path="/transactions" element={<LedgerPage key="transactions" />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/analytics" element={<Dashboard key="analytics" analytics />} />
+            <Route path="/imports" element={<Suspense fallback={<p role="status">Loading import…</p>}><ImportPage /></Suspense>} />
             <Route path="/profile" element={<ProfilePage />}/>
           </Route>
           <Route path="*" element={<Link className="underline" to="/">Page unavailable. Return home</Link>} />

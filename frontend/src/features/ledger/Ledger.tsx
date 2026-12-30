@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { authenticated } from '../identity/firebase'
 import { useSession } from '../identity/Session'
@@ -18,14 +18,34 @@ import './ledger.css'
 
 export function Ledger({ accounts = false }: { accounts?: boolean }) {
   const { user } = useSession()
-  const [draft, edit] = useState<Draft>()
+  const [search] = useSearchParams()
+  const [draft, edit] = useState<Draft | undefined>(() => {
+    const add = search.get('add')
+    if (accounts && add === 'account') return { resource: 'accounts', row: {} }
+    if (!accounts && (add === 'income' || add === 'expense'))
+      return { resource: 'transactions', row: { kind: add } }
+  })
   const [notice, setNotice] = useState('')
   useEffect(() => {
     if (!notice) return
     const timer = setTimeout(() => setNotice(''), 5000)
     return () => clearTimeout(timer)
   }, [notice])
-  const [filter, setFilter] = useState('')
+  const [filter, setFilter] = useState(() => {
+    const params = new URLSearchParams()
+    for (const key of [
+      'account',
+      'category',
+      'kind',
+      'start',
+      'end',
+      'uncategorized',
+    ]) {
+      const value = search.get(key)
+      if (value && !accounts) params.set(key, value)
+    }
+    return params.toString()
+  })
   const [page, setPage] = useState(1)
   const { data, isError, refetch, isFetching } = useQuery({
     queryKey: ['ledger', user?.uid, filter, page],
@@ -52,7 +72,11 @@ export function Ledger({ accounts = false }: { accounts?: boolean }) {
       !row.builtin && (
         <div className="flex items-center gap-4 text-sm font-semibold flex-wrap">
           {resource === 'accounts' && (
-            <Button onClick={() => edit({ resource: 'transactions', row: { account: row.id } })}>
+            <Button
+              onClick={() =>
+                edit({ resource: 'transactions', row: { account: row.id } })
+              }
+            >
               <Plus aria-hidden="true" /> Add transaction
             </Button>
           )}
@@ -98,13 +122,29 @@ export function Ledger({ accounts = false }: { accounts?: boolean }) {
             Add account
           </Button>
         ) : active.length ? (
-          <Button className="w-full sm:w-auto" onClick={() => edit({ resource: 'transactions', row: {} })}>
-            <Plus aria-hidden="true" /> Add transaction
-          </Button>
+          <div className="flex flex-wrap gap-3 items-center">
+            <Link className="action" to="/imports">
+              Import CSV
+            </Link>
+            <Button
+              className="w-full sm:w-auto"
+              onClick={() => edit({ resource: 'transactions', row: {} })}
+            >
+              <Plus aria-hidden="true" /> Add transaction
+            </Button>
+          </div>
         ) : (
-          <Link className="rounded-lg bg-primary text-primary-foreground px-4 py-3 font-semibold" to="/accounts">
-            Add an account to begin
-          </Link>
+          <div className="flex gap-3 items-center flex-wrap">
+            <Link to="/imports" className="action">
+              Import CSV
+            </Link>
+            <Link
+              className="rounded-lg bg-primary text-primary-foreground px-4 py-3 font-semibold"
+              to="/accounts"
+            >
+              Add an account to begin
+            </Link>
+          </div>
         )}
       </div>
       {isError ? (
@@ -112,7 +152,10 @@ export function Ledger({ accounts = false }: { accounts?: boolean }) {
           Could not refresh. Retry
         </button>
       ) : (
-        <span role="status" className="empty:hidden fixed z-20 bottom-5 left-1/2 -translate-x-1/2 rounded-xl bg-foreground text-background px-5 py-3 text-center text-sm font-semibold shadow-lg pointer-events-none">
+        <span
+          role="status"
+          className="empty:hidden fixed z-20 bottom-5 left-1/2 -translate-x-1/2 rounded-xl bg-foreground text-background px-5 py-3 text-center text-sm font-semibold shadow-lg pointer-events-none"
+        >
           {notice || (isFetching ? 'Refreshing…' : '')}
         </span>
       )}
@@ -175,7 +218,7 @@ export function Ledger({ accounts = false }: { accounts?: boolean }) {
             </div>
           </div>
           <details className="panel">
-            <summary>Categories</summary>
+            <summary id="categories">Categories</summary>
             <Button
               className="my-3"
               onClick={() => edit({ resource: 'categories', row: {} })}
@@ -198,7 +241,9 @@ export function Ledger({ accounts = false }: { accounts?: boolean }) {
               e.preventDefault()
               const query = new URLSearchParams()
               new FormData(e.currentTarget).forEach((v, k) => {
-                if (v) query.set(k, String(v))
+                if (k === 'category' && v === 'none')
+                  query.set('uncategorized', 'true')
+                else if (v) query.set(k, String(v))
               })
               if ((query.get('start') ?? '') > (query.get('end') ?? '9999'))
                 return setNotice('End date must follow start date.')
@@ -218,8 +263,18 @@ export function Ledger({ accounts = false }: { accounts?: boolean }) {
             {(['account', 'category'] as const).map((key) => (
               <label key={key} className="capitalize">
                 {key}
-                <select name={key} defaultValue={params.get(key) ?? ''}>
+                <select
+                  name={key}
+                  defaultValue={
+                    key === 'category' && params.has('uncategorized')
+                      ? 'none'
+                      : (params.get(key) ?? '')
+                  }
+                >
                   <option value="">All</option>
+                  {key === 'category' && (
+                    <option value="none">Uncategorized spending</option>
+                  )}
                   {(key === 'account' ? data.accounts : data.categories).map(
                     (r) => (
                       <option key={r.id} value={r.id}>
@@ -234,6 +289,7 @@ export function Ledger({ accounts = false }: { accounts?: boolean }) {
               Type
               <select name="kind" defaultValue={params.get('kind') ?? ''}>
                 <option value="">All</option>
+                <option value="spending">Expenses and refunds</option>
                 {['income', 'expense', 'transfer', 'refund'].map((k) => (
                   <option key={k}>{k}</option>
                 ))}
@@ -308,7 +364,7 @@ export function Ledger({ accounts = false }: { accounts?: boolean }) {
           </div>
         </>
       )}
-      {draft && (
+      {draft && (accounts || active.length > 0) && (
         <Editor
           key={draft.row.id ?? draft.resource}
           draft={draft}
@@ -328,11 +384,27 @@ export function Ledger({ accounts = false }: { accounts?: boolean }) {
             )
             edit(undefined)
             const transaction = draft.resource === 'transactions'
-            const subject = transaction ? kind : draft.resource === 'accounts' ? 'account' : 'category'
+            const subject = transaction
+              ? kind
+              : draft.resource === 'accounts'
+                ? 'account'
+                : 'category'
             const action = draft.remove
-              ? transaction ? 'deleted' : 'archived'
-              : draft.row.id ? 'updated' : transaction ? 'recorded' : 'created'
-            setNotice(subject.charAt(0).toUpperCase() + subject.slice(1) + ' ' + action + '.')
+              ? transaction
+                ? 'deleted'
+                : 'archived'
+              : draft.row.id
+                ? 'updated'
+                : transaction
+                  ? 'recorded'
+                  : 'created'
+            setNotice(
+              subject.charAt(0).toUpperCase() +
+                subject.slice(1) +
+                ' ' +
+                action +
+                '.',
+            )
             await refetch()
           }}
         />

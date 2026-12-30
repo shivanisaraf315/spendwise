@@ -29,7 +29,7 @@ export async function authenticated<T>(user: User, path: string, method: 'GET'|'
   const token = await user.getIdToken()
   const response = await fetch(endpoint, {
     headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-    cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(20000),
+    cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(path.startsWith('/imports') ? 65000 : 20000),
     method, body: data ? JSON.stringify(data) : undefined,
   }).catch(() => {
     throw new PublicError(data ? 'Could not confirm the save. Check your connection and retry.' :
@@ -40,11 +40,17 @@ export async function authenticated<T>(user: User, path: string, method: 'GET'|'
     throw new PublicError('Your session expired. Please sign in again.')
   }
   if (response.status === 403) throw new PublicError('Verify your email before continuing.')
+  if (path.startsWith('/imports')) {
+    if (response.status === 413) throw new PublicError('File too large. Use a CSV up to 10 MiB.')
+    if (response.status === 422) throw new PublicError('Check the mapping, required headers and column counts. Use a UTF-8 CSV with 1–5,000 rows.')
+    if (response.status === 409) throw new PublicError('Records changed. Refresh the preview before confirming.')
+  }
   if (response.status === 409 && !path.startsWith('/me')) throw new PublicError('Conflict. Check for duplicate categories, linked refunds or newer changes. Refresh before retrying.')
   if (response.status === 409) throw new PublicError(data ?
     'A newer version exists. Refresh to review the saved values before editing again.' :
     'Account conflict. Sign in with your original provider.')
   if (response.status === 422) throw new PublicError('Check the date, amounts, time zone and name.')
   if (!response.ok) throw new PublicError('Account service unavailable. Try again shortly.')
+  if (path === '/imports/sample') return await response.blob() as T
   return (response.status === 204 ? undefined : await response.json()) as T
 }

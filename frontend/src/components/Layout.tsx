@@ -9,10 +9,13 @@ import {
 } from 'lucide-react'
 import { Button } from './ui/button'
 
+const available = [
+  ['Transactions', ArrowLeftRight], ['Accounts', Wallet], ['Analytics', ChartNoAxesCombined],
+] as const
 const future = [
-  ['Transactions', ArrowLeftRight], ['Accounts', Wallet], ['Budgets', ChartPie],
+  ['Budgets', ChartPie],
   ['Savings & Goals', PiggyBank], ['Loans & EMI', Landmark],
-  ['Financial Decision Lab', FlaskConical], ['Analytics', ChartNoAxesCombined],
+  ['Financial Decision Lab', FlaskConical],
   ['AI Assistant', Sparkles], ['Reports', Files],
 ] as const
 
@@ -31,20 +34,27 @@ function Sidebar({ action, close }: { action: ReactNode, close?: () => void }) {
       <NavLink to="/dashboard" onClick={close} title="Dashboard" aria-label="Dashboard">
         <LayoutDashboard /><span className="label">Dashboard</span>
       </NavLink>
-      {profile?.completed && future.slice(0,2).map(([name,Icon]) =>
+      {profile?.completed && available.map(([name,Icon]) =>
         <NavLink key={name} to={'/'+name.toLowerCase()} onClick={close} title={name} aria-label={name}>
           <Icon/><span className="label">{name}</span>
         </NavLink>)}
       <div className="label eyebrow mx-3 mt-7 mb-3">Coming soon</div>
-      {future.slice(profile?.completed ? 2 : 0).map(([name, Icon]) =>
+      {(profile?.completed ? future : [...available,...future]).map(([name, Icon]) =>
         <button key={name} disabled title={name + ' · Coming soon'} aria-label={name + ' unavailable'}>
           <Icon /><span className="label">{name}</span>
         </button>)}
     </nav>
+    {profile?.completed && <Link className="label mx-6 mt-auto mb-5 action" to="/status" onClick={close}>Service status</Link>}
   </>
 }
 
 export function Layout() {
+  const [tip,showTip]=useState<{text:string;top:number;left:number}>()
+  function hint(e:React.SyntheticEvent<HTMLElement>){
+    const target=(e.target as Element).closest('nav [aria-label]')
+    const rect=e.currentTarget.getBoundingClientRect()
+    showTip(target&&rect.width<=90?{text:target.getAttribute('aria-label')!,top:target.getBoundingClientRect().top+5,left:rect.right+5}:undefined)
+  }
   const [collapsed, setCollapsed] = useState(false)
   const { dark, toggle, user } = useSession()
   const {pathname} = useLocation()
@@ -53,7 +63,8 @@ export function Layout() {
   const close = () => drawer.current?.close()
   return <div className={dark ? 'dark shell' : 'shell'}>
     <a className="sr-only focus:not-sr-only focus:absolute focus:z-10 bg-card" href="#main">Skip to content</a>
-    <aside className={collapsed ? 'rail' : ''}>
+    {tip&&<span role="tooltip" className="fixed z-50 rounded-lg bg-primary text-primary-foreground px-3 py-2 text-sm pointer-events-none" style={{left:tip.left,top:tip.top}}>{tip.text}</span>}
+    <aside onFocus={hint} onMouseOver={hint} onMouseLeave={()=>showTip(undefined)} onBlur={()=>showTip(undefined)} onScroll={()=>showTip(undefined)} onKeyDown={e=>{if(e.key==='Escape')showTip(undefined)}} className={collapsed ? 'rail' : ''}>
       <Sidebar action={<Button variant="icon" className="toggle" aria-expanded={!collapsed}
         aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}
         onClick={() => setCollapsed(!collapsed)}>

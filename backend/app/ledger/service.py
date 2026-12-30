@@ -30,7 +30,8 @@ class Record(BaseModel):
         ):
             raise ValueError("Use a calendar date")
         value = date.fromisoformat(value)
-        if value > datetime.now(timezone(timedelta(hours=5, minutes=30))).date():
+        # Reject impossible dates before dispatch. The repository checks the owner's local day.
+        if value > datetime.now(timezone(timedelta(hours=14))).date():
             raise ValueError("Future date")
         return value
 
@@ -46,6 +47,13 @@ class Account(Record):
 class Category(Record):
     name: Name
     kind: Literal["income", "expense"]
+    classification: Literal["essential", "discretionary"] | None = None
+
+    @model_validator(mode="after")
+    def expense_only(self):
+        if self.classification and self.kind != "expense":
+            raise ValueError("Classify expenses only")
+        return self
 
 
 class Entry(Record):
@@ -74,13 +82,21 @@ class Entry(Record):
         return self
 
 
-def calculate(accounts, entries, start=None, end=None):
+def net_expenses(expenses, refunds):
+    return expenses - refunds
+
+
+def calculate(accounts, entries, start=None, end=None, *, account=None, category=None):
     totals = dict.fromkeys(
         ["income", "expenses", "refunds", "cash_flow"], Decimal("0.00")
     )
     balances = {key: a.opening for key, a in accounts.items()}
     for t in entries:
-        period = (not start or start <= t.date) and (not end or end >= t.date)
+        if end and t.date > end:
+            continue
+        period = (not start or start <= t.date) and (
+            not category or t.category == category
+        )
         if period and t.kind != "transfer":
             key = {"refund": "refunds", "income": "income", "expense": "expenses"}[
                 t.kind
@@ -93,8 +109,8 @@ def calculate(accounts, entries, start=None, end=None):
             a = accounts[key]
             if t.date > a.as_of:
                 balances[key] += -delta if a.kind == "credit" else delta
-            if period and a.kind != "credit":
+            if period and a.kind != "credit" and (not account or key == account):
                 totals["cash_flow"] += delta
-    totals["expenses"] -= totals["refunds"]
+    totals["expenses"] = net_expenses(totals["expenses"], totals["refunds"])
     totals["surplus"] = totals["income"] - totals["expenses"]
     return balances, totals

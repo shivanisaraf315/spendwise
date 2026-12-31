@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useSession } from '@/features/identity/Session'
+import { lazy, Suspense } from 'react'
 import { AccountMenu } from '@/features/identity/AccountMenu'
 import {
   LayoutDashboard, ArrowLeftRight, Wallet, ChartPie, PiggyBank, Landmark,
@@ -9,12 +10,14 @@ import {
 } from 'lucide-react'
 import { Button } from './ui/button'
 
+const Centre = lazy(() => import('@/features/budgets/Centre').then(m => ({default:m.Centre})))
+
 const available = [
+  ['Budgets', ChartPie],
   ['Transactions', ArrowLeftRight], ['Accounts', Wallet], ['Analytics', ChartNoAxesCombined],
   ['Savings & Goals', PiggyBank], ['Loans & EMI', Landmark], ['Financial Decision Lab', FlaskConical],
 ] as const
 const future = [
-  ['Budgets', ChartPie],
   ['AI Assistant', Sparkles], ['Reports', Files],
 ] as const
 
@@ -55,7 +58,7 @@ export function Layout() {
     showTip(target&&rect.width<=90?{text:target.getAttribute('aria-label')!,top:target.getBoundingClientRect().top+5,left:rect.right+5}:undefined)
   }
   const [collapsed, setCollapsed] = useState(false)
-  const { dark, toggle, user } = useSession()
+  const { dark, toggle, user, profile } = useSession()
   const {pathname} = useLocation()
   const page = pathname === '/account/security' ? 'Account & Security' : pathname.slice(1)
   const drawer = useRef<HTMLDialogElement>(null)
@@ -86,6 +89,7 @@ export function Layout() {
           onClick={toggle}>
           {dark ? <Sun /> : <Moon />}
         </Button>
+        {user && profile?.completed && <Suspense fallback={null}><Centre key={user.uid}/></Suspense>}
         {user ? <AccountMenu key={pathname}/> :
           <Link className="action" to="/login">Sign in</Link>}
       </header>

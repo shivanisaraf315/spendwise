@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { PlanSummary } from '../planning/Summary'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -32,6 +33,8 @@ import {
   type Metric,
 } from './model'
 import './finance.css'
+
+const BudgetStrip = lazy(() => import('../budgets/Centre').then(m => ({ default: m.BudgetStrip })))
 
 const definitions = {
   net: 'Assets less card balances at period end. Loans are shown separately.',
@@ -327,6 +330,7 @@ export function Dashboard({ analytics = false }: { analytics?: boolean }) {
               <span>No comparable prior period</span>
             )}
           </div>
+          {!account && period==='month' && <Suspense fallback={null}><BudgetStrip analytics={analytics} category={category}/></Suspense>}
           {!analytics && <PlanSummary />}
           <Visuals
             r={r}

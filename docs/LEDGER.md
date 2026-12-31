@@ -6,6 +6,10 @@ Phase 4 adds [reporting and CSV provenance](PHASE4.md) over these contracts. Man
 
 [Loan payments](PHASE5A.md) reference a single expense debit, either existing or created atomically. The transaction amount is gross cash outflow. Subtract the linked principal when computing economic expenses. The payment split is immutable and linked debits cannot be refunded, deleted or edited independently. Goal and emergency earmarks never post transactions.
 
+## Phase 6 extension
+
+[Budgets](PHASE6.md) use net economic expenses across all accounts on the posting date. Linking a bill attaches one existing non-EMI expense. Recording a new payment creates a single expense in the same database transaction as the occurrence. Deleting that expense reopens the scheduled date if still in the rule. Change amounts through the ledger. Linked account and category changes are rejected to keep the payment association valid.
+
 ## Manual acceptance
 
 Use a verified test identity and synthetic records only. Check which database the server uses before entering anything. A local database has independent profiles, even with the same Firebase login. Local records do not sync to Neon.

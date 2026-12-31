@@ -100,7 +100,9 @@ Expand planning after the core checks pass. Gate Gemini on tool authorization an
 | F29 | What-If Scenario Analysis | P0 | F25, F28 |
 | F36 | Explainable AI Financial Assistant | P0 | F03, F25, F28 |
 
-### Phase 6 — Recurring activity and reporting
+### Phase 6 — Budgets, recurring expenses and in-app alerts
+
+[Phase 6 implementation](PHASE6.md) brings together F19, F14, F20 and the in-app portion of F37. The tables retain the original IDs, priorities and dependencies for traceability. F38 through F41 remain deferred. The spending pace estimate is deterministic. Forecasting and detection under F30 through F34 remain outside this release.
 
 | ID | Feature | PRD priority | Requires |
 | --- | --- | --- | --- |

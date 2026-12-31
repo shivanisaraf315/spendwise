@@ -134,6 +134,16 @@ class Ledger:
             or data["amount"] < sum(t.amount for t in linked)
         ):
             raise HTTPException(409)
+        if old:
+            from app.budgets.tables import events
+
+            link = events.c.uid == self.uid, events.c.entry == key
+            if data is None:
+                self.conn.execute(events.delete().where(*link))
+            elif (
+                data["category"] != old.category or data["account"] != old.account
+            ) and self.conn.scalar(sa.select(events.c.bill).where(*link)):
+                raise HTTPException(409)
         if data is None:
             return
         owned = self.rows(accounts)

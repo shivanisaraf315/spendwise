@@ -142,6 +142,15 @@ def repay(repo, key, version, event, body):
     principal = body.amount - interest
     check(principal <= state["outstanding"], 422)
     if body.entry:
+        from app.budgets.tables import events
+
+        check(
+            not repo.conn.scalar(
+                sa.select(events.c.bill).where(
+                    events.c.uid == repo.uid, events.c.entry == body.entry
+                )
+            )
+        )
         entry = entries.get(body.entry)
         check(entry, 404)
         check(

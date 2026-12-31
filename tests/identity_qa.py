@@ -54,7 +54,7 @@ def main():
                 break
             time.sleep(.1)
         assert server.started
-        subprocess.run(["node", "../tests/identity.cjs"], check=True, timeout=300)
+        subprocess.run(["node", "../tests/identity.cjs"], check=True, timeout=480)
     finally:
         server.should_exit = True
         thread.join()

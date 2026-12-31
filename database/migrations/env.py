@@ -1,4 +1,5 @@
 from alembic import context
+from app.budgets import tables as budget_tables  # noqa: F401
 from app.config import Settings
 from app.identity import tables  # noqa: F401
 from app.infrastructure.database import database_engine, metadata

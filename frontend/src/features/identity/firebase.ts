@@ -40,6 +40,11 @@ export async function authenticated<T>(user: User, path: string, method: 'GET'|'
     throw new PublicError('Your session expired. Please sign in again.')
   }
   if (response.status === 403) throw new PublicError('Verify your email before continuing.')
+  if(path.startsWith('/budgets')){
+    if(response.status===409)throw new PublicError('Already recorded or changed. Refresh before trying again.')
+    if(response.status===422)throw new PublicError('Check dates, account, category, positive amounts and threshold order.')
+    if(response.status===404)throw new PublicError('This item is unavailable. Refresh to see current choices.')
+  }
   if(path.startsWith('/stress')){
     if(response.status===422){
       const issue=await response.json().catch(()=>null)
@@ -68,6 +73,7 @@ export async function authenticated<T>(user: User, path: string, method: 'GET'|'
     'Account conflict. Sign in with your original provider.')
   if (response.status === 422) throw new PublicError('Check the date, amounts, time zone and name.')
   if (!response.ok) throw new PublicError('Account service unavailable. Try again shortly.')
+  if (method !== 'GET' && (/^\/(accounts|categories|transactions|planning)/.test(path) || (path === '/imports' && (data as {confirm?:boolean})?.confirm))) window.dispatchEvent(new Event('ledger-changed'))
   if (path === '/imports/sample') return await response.blob() as T
   return (response.status === 204 ? undefined : await response.json()) as T
 }

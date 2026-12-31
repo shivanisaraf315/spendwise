@@ -4,6 +4,7 @@ from typing import Annotated
 
 import firebase_admin
 from app.analytics.routes import router as analytics_router
+from app.budgets.routes import router as budget_router
 from app.config import Settings
 from app.health.service import Health, check_health
 from app.identity.authentication import initialize
@@ -87,6 +88,7 @@ def create_app(settings: Settings) -> FastAPI:
     api.include_router(planning_router)
     api.include_router(purchase_router)
     api.include_router(stress_router)
+    api.include_router(budget_router)
     return api
 
 

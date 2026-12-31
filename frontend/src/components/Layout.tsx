@@ -11,11 +11,10 @@ import { Button } from './ui/button'
 
 const available = [
   ['Transactions', ArrowLeftRight], ['Accounts', Wallet], ['Analytics', ChartNoAxesCombined],
-  ['Savings & Goals', PiggyBank], ['Loans & EMI', Landmark],
+  ['Savings & Goals', PiggyBank], ['Loans & EMI', Landmark], ['Financial Decision Lab', FlaskConical],
 ] as const
 const future = [
   ['Budgets', ChartPie],
-  ['Financial Decision Lab', FlaskConical],
   ['AI Assistant', Sparkles], ['Reports', Files],
 ] as const
 
@@ -35,7 +34,7 @@ function Sidebar({ action, close }: { action: ReactNode, close?: () => void }) {
         <LayoutDashboard /><span className="label">Dashboard</span>
       </NavLink>
       {profile?.completed && available.map(([name,Icon]) =>
-        <NavLink key={name} to={name==='Savings & Goals'?'/savings':name==='Loans & EMI'?'/loans':'/'+name.toLowerCase()} onClick={close} title={name} aria-label={name}>
+        <NavLink key={name} to={name==='Financial Decision Lab'?'/decision-lab':name==='Savings & Goals'?'/savings':name==='Loans & EMI'?'/loans':'/'+name.toLowerCase()} onClick={close} title={name} aria-label={name}>
           <Icon/><span className="label">{name}</span>
         </NavLink>)}
       <div className="label eyebrow mx-3 mt-7 mb-3">Coming soon</div>

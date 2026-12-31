@@ -1,0 +1,303 @@
+.labGrid,
+.labFields,
+.labCompare,
+.labStack,
+.lab form fieldset {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+  align-content: start;
+}
+.labGrid {
+  grid-template-columns: minmax(315px, 36%) minmax(0, 1fr);
+  align-items: start;
+}
+.labFields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lab .wide {
+  grid-column: 1/-1;
+}
+.lab .surface,
+.lab fieldset,
+.lab label,
+.lab input,
+.lab select,
+.lab details {
+  min-width: 0;
+  max-width: 100%;
+}
+.lab summary,
+.lab button[type='button']:not(.bg-primary),
+.lab a {
+  cursor: pointer;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lab summary {
+  padding: 0.55rem 0;
+  text-decoration: none;
+}
+.lab details[open] > summary {
+  margin-bottom: 0.35rem;
+}
+.lab p,
+.lab ul,
+.lab article > .labFields {
+  margin: 0.55rem 0;
+}
+.lab li {
+  list-style: disc;
+  margin: 0.25rem 0 0.25rem 1.1rem;
+}
+.lab .verdict {
+  font-size: clamp(1.4rem, 2vw, 1.9rem);
+  margin: 0.5rem 0;
+}
+.labMetric,
+.labCompare > div {
+  background: var(--secondary);
+  padding: 0.8rem;
+  border-radius: 0.8rem;
+  min-width: 0;
+}
+.labMetric:first-child {
+  background: #073d30;
+  color: white;
+}
+.lab .labMetric:first-child small {
+  color: #a3e66d;
+}
+.lab strong {
+  font-size: 1.12rem;
+  display: block;
+  margin: 0.25rem 0;
+}
+.labCompare {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 0.45rem;
+}
+.labCompare p {
+  font-size: 0.8rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.4rem;
+}
+.labCompare b,
+.lab small {
+  display: block;
+}
+.labCompare h3 {
+  font-weight: 750;
+}
+.labSchedule {
+  max-height: 20rem;
+  overflow: auto;
+}
+.lab :is(#purchase, #assessment, #comparison, #saved) {
+  scroll-margin-top: 6rem;
+}
+.lab .term {
+  position: relative;
+  font-size: 0.82rem;
+}
+.lab .term span {
+  visibility: hidden;
+  position: absolute;
+  left: 0;
+  top: auto;
+  bottom: 100%;
+  width: min(175px, 42vw);
+  background: #073d30;
+  color: white;
+  padding: 0.5rem;
+  border-radius: 0.45rem;
+  z-index: 4;
+}
+.lab .term:is(:focus, :hover) span {
+  visibility: visible;
+}
+@media (max-width: 1000px) {
+  .labGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .labFields {
+    gap: 0.55rem;
+  }
+  .lab .surface {
+    padding: 0.75rem;
+  }
+  .lab .labCompare {
+    grid-template-columns: 1fr;
+  }
+  .labCompare p {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .labMetric {
+    padding: 0.6rem;
+  }
+  .lab strong {
+    font-size: 1rem;
+  }
+}
+.lab #projection {
+  display: contents;
+}
+.labAnalysis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.labCompare p {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+@media (max-width: 780px) {
+  .labAnalysis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.labMetric:nth-child(even) .term span {
+  left: auto;
+  right: 0;
+}
+.lab {
+  --loss: #ac2828;
+  --caution: #825000;
+  --pass: #126048;
+}
+.dark .lab {
+  --loss: #ffaaa4;
+  --caution: #ffd68c;
+  --pass: #b1ee94;
+}
+.lab .labLoss {
+  color: var(--loss);
+  font-weight: 750;
+}
+.lab .labDanger {
+  --tone: var(--loss);
+}
+.lab .labCaution {
+  --tone: var(--caution);
+}
+.lab .labPass {
+  --tone: var(--pass);
+}
+.lab .assessmentBox,
+.lab .optionStatus {
+  background: color-mix(in srgb, var(--tone) 8%, var(--card));
+  border-inline-start: 4px solid var(--tone);
+  padding: 0.7rem;
+  border-radius: 0.6rem;
+  margin: 0.5rem 0;
+}
+.lab .verdict,
+.lab .optionStatus {
+  color: var(--tone);
+  font-weight: 700;
+}
+.lab .verdict {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.lab .assessmentBox svg {
+  display: inline;
+  flex: none;
+}
+.lab .assessmentBox p:last-child {
+  margin-bottom: 0;
+}
+.lab .labBadge {
+  display: inline-block;
+  font-size: 0.74rem;
+  background: var(--card);
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.4rem;
+  margin: 0.1rem 0.2rem 0.1rem 0;
+  font-weight: 600;
+}
+.lab .labActions {
+  justify-content: flex-start;
+  gap: 0.5rem;
+}
+.lab .labActions button,
+.lab #comparison button {
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 0.6rem;
+  background: var(--card);
+  padding: 0.55rem 0.8rem;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 650;
+  text-decoration: none;
+}
+.lab .labActions button:hover,
+.lab #comparison button:hover {
+  color: #073d30;
+  background: #a3e66d;
+}
+.lab :is(button, summary, [tabindex='0']):focus-visible {
+  outline: 3px solid var(--pass);
+  outline-offset: 3px;
+}
+.lab .projectionTable > div {
+  overflow: auto;
+  max-height: 24rem;
+}
+.lab .projectionTable table {
+  font-size: 0.8rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+.lab .projectionTable :is(th, td) {
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+  padding: 0.65rem;
+  min-width: 7rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lab .projectionTable th {
+  background: var(--card);
+  position: sticky;
+  left: 0;
+  text-align: left;
+}
+.lab .projectionTable thead th {
+  top: 0;
+  left: auto;
+  white-space: normal;
+  z-index: 1;
+  background: var(--secondary);
+}
+.lab .projectionTable thead th:first-child {
+  left: 0;
+  z-index: 2;
+}
+.lab .labCompare > div {
+  display: flex;
+  flex-direction: column;
+}
+.lab .labCompare details:first-of-type {
+  margin-top: auto;
+}
+.lab h3 {
+  font-weight: 700;
+}
+@media (max-width: 600px) {
+  .lab .labActions button {
+    flex: 1 1 120px;
+  }
+  .lab .projectionTable th {
+    max-width: 7rem;
+    white-space: normal;
+  }
+}

@@ -20,6 +20,10 @@ The product batches below retain their original planning labels. Phase 2 covers 
 
 The requested implementation sequence covers F06–F09 and their manual categories, paired transfers and linked refunds. [Local and Neon verification](LEDGER.md) tracks acceptance. F15, F16, imports, planning, AI and other later work remain separate. The proposed release batches below retain their original labels and all 44 feature IDs.
 
+## Phase 5B — Intelligent Purchase Simulator
+
+[Decision Lab](PHASE5B.md) implements the purchase assessment, payment comparison and projected purchase date in F25–F27. Saving purchase variants is a subset of F29. Broader scenario analysis, F28 and Gemini remain pending. The simulator distinguishes dated liquidity from repayment sustainability and explains projected deficits, reserve requirements and goal funding in the monthly projection.
+
 ## Phase 5A — Savings, goals, loans and emergency coverage
 
 The owner requested the planning capabilities of F15 and F21–F23 after checkpoint 10c5967. [Implementation and acceptance notes](PHASE5A.md) cover earmarks, partial payments, repayment schedules and emergency coverage. The historical batches and original feature IDs below remain intact. Purchase simulations, stress tests and Gemini are outside this change.

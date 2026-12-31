@@ -56,6 +56,8 @@ Use a positive original principal, initial outstanding from zero through princip
 
 The designation is a separate earmark. Funding is the lesser of the designation and nonnegative liquid savings after active goals. Monthly obligations combine essentials and required debt. For essentials, use the preceding calendar month's explicitly essential expenses less linked refunds, floored at zero and excluding linked loan payments. Fall back to the profile estimate when there are no classified observations. Partial classifications can understate spending. For debt, use each active loan EMI once, using the remaining payment in the final instalment. With no loan records use the profile estimate. Explicit overrides replace the whole relevant input, including explicit zero. Review other debts when adding tracked loans.
 
+The [Decision Lab](PHASE5B.md) also reports accessible liquidity outside goals, after card debt. Its recurring expense sources and scenario overrides can differ from this page. Compare the designated figure and the underlying obligations when reconciling the two.
+
 Coverage = funded / obligations, rounded half up to two decimals. Unknown or zero obligations yield unavailable coverage. A fixed target overrides months × obligations. Gap = max(0, target − funded). Time to target is the ceiling of gap / planned monthly reserve contribution. Zero gap yields zero months and a missing positive pace gives no estimate. Projections assume the entered amounts remain available and create no transactions.
 
 ## Verification

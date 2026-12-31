@@ -30,6 +30,7 @@ type ChartProps = {
   labels: string[]
   lines: Line[]
   type: 'bar' | 'scatter' | 'pie'
+  simulation?: boolean
   center?: string
   total?: string | null
   rate?: boolean
@@ -55,6 +56,7 @@ export function Chart({
   rate,
   total,
   center,
+  simulation,
 }: ChartProps) {
   const { dark } = useSession()
   const navigate = useNavigate()
@@ -107,8 +109,9 @@ export function Chart({
           mode: 'lines+markers',
           connectgaps: false,
           marker: {
-            color:
-              line.name === 'Net expenses'
+            color: simulation
+              ? numeric.map((v) => colors[v != null && v < 0 ? 1 : 0])
+              : line.name === 'Net expenses'
                 ? colors[1]
                 : colors[index % colors.length],
             size: 7,
@@ -210,7 +213,7 @@ export function Chart({
       closed = true
       dispose()
     }
-  }, [dark, single, empty, labels, lines, navigate, rate, type])
+  }, [dark, single, empty, labels, lines, navigate, rate, type, simulation])
   return (
     <section className="surface chart">
       <h2>{title}</h2>
@@ -245,7 +248,10 @@ export function Chart({
                   ref={ref}
                   role="img"
                   aria-label={
-                    title + '. Exact figures and transaction links follow.'
+                    title +
+                    (simulation
+                      ? '. Estimated values follow.'
+                      : '. Exact figures and transaction links follow.')
                   }
                 />
                 {type === 'pie' && !error && (
@@ -264,33 +270,54 @@ export function Chart({
               </div>
               {type === 'pie' && (
                 <div className="pieLegend">
-                  {labels.map((label, i) => (
-                    <Link
-                      key={i}
-                      to={lines[0].links[i]}
-                      title={format(lines[0].values[i])}
-                    >
-                      <i
-                        style={{
-                          background: palette(dark)[i % palette(dark).length],
-                        }}
-                      />
-                      {label}
-                    </Link>
-                  ))}
+                  {labels.map((label, i) =>
+                    simulation ? (
+                      <span key={i} className="flex items-center gap-2 py-1">
+                        <i
+                          style={{
+                            background: palette(dark)[i % palette(dark).length],
+                          }}
+                        />
+                        {label}
+                      </span>
+                    ) : (
+                      <Link
+                        key={i}
+                        to={lines[0].links[i]}
+                        title={format(lines[0].values[i])}
+                      >
+                        <i
+                          style={{
+                            background: palette(dark)[i % palette(dark).length],
+                          }}
+                        />
+                        {label}
+                      </Link>
+                    ),
+                  )}
                 </div>
               )}
             </div>
           )}
           <details>
             <summary>
-              {center ? 'View breakdown' : 'View data and transactions'}
+              {simulation
+                ? 'View projected figures'
+                : center
+                  ? 'View breakdown'
+                  : 'View data and transactions'}
             </summary>
             <div className="overflow-auto max-h-64">
               <table>
                 <thead>
                   <tr>
-                    <th>{type === 'pie' ? 'Category' : 'Month'}</th>
+                    <th>
+                      {simulation
+                        ? 'Scenario'
+                        : type === 'pie'
+                          ? 'Category'
+                          : 'Month'}
+                    </th>
                     {lines.map((l, i) => (
                       <th key={i}>{l.name}</th>
                     ))}
@@ -302,9 +329,13 @@ export function Chart({
                       <th>{label}</th>
                       {lines.map((l, j) => (
                         <td key={j}>
-                          <Link className="action" to={l.links[i]}>
-                            {format(l.values[i], rate)}
-                          </Link>
+                          {simulation ? (
+                            format(l.values[i], rate)
+                          ) : (
+                            <Link className="action" to={l.links[i]}>
+                              {format(l.values[i], rate)}
+                            </Link>
+                          )}
                         </td>
                       ))}
                     </tr>

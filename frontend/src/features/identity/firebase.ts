@@ -40,6 +40,14 @@ export async function authenticated<T>(user: User, path: string, method: 'GET'|'
     throw new PublicError('Your session expired. Please sign in again.')
   }
   if (response.status === 403) throw new PublicError('Verify your email before continuing.')
+  if(path.startsWith('/stress')){
+    if(response.status===422){
+      const issue=await response.json().catch(()=>null)
+      throw new PublicError(issue?.message || 'Check event amounts, dates, duration, income loss and any reimbursement. Include all tracked payments.')
+    }
+    if(response.status===404) throw new PublicError('This goal or scenario is unavailable. Refresh your selection.')
+    if(response.status===409) throw new PublicError('This scenario already exists. Refresh your list.')
+  }
   if(path.startsWith('/purchases')){
     if(response.status===422) throw new PublicError('Check price, financing terms, purchase date, horizon and mandatory debt.')
     if(response.status===404) throw new PublicError('This scenario, account or goal is no longer available. Refresh your choices.')

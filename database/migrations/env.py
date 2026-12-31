@@ -5,6 +5,7 @@ from app.infrastructure.database import database_engine, metadata
 from app.ledger import tables as ledger_tables  # noqa: F401
 from app.planning import tables as planning_tables  # noqa: F401
 from app.purchases import tables as purchase_tables  # noqa: F401
+from app.stress import tables as stress_tables  # noqa: F401
 
 engine = database_engine(Settings())
 if engine is None:

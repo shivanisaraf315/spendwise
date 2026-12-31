@@ -9,7 +9,7 @@ from app.planning.service import ZERO, cash, goal_summary, loan_summary, shift
 from app.planning.tables import allocations, goals, loans, payments, reserves
 from fastapi import HTTPException
 
-from .tables import scenarios
+from .tables import scenarios as purchase_table
 
 
 def baseline(entries, cats, day, profile):
@@ -198,7 +198,7 @@ def snapshot(repo):
     }
 
 
-def saved(repo):
+def saved(repo, scenarios=purchase_table):
     return [
         dict(r)
         for r in repo.conn.execute(
@@ -214,18 +214,20 @@ def saved(repo):
     ]
 
 
-def save(repo, key, body, assumptions):
+def save(repo, key, body, assumptions, scenarios=purchase_table):
     repo.conn.execute(
         scenarios.insert().values(
             uid=repo.uid,
             id=key,
-            inputs=body.model_dump(mode="json"),
+            inputs=body.model_dump(
+                mode="json", exclude_unset=scenarios is not purchase_table
+            ),
             assumptions=assumptions,
         )
     )
 
 
-def remove(repo, key):
+def remove(repo, key, scenarios=purchase_table):
     if not repo.conn.execute(
         scenarios.delete().where(scenarios.c.uid == repo.uid, scenarios.c.id == key)
     ).rowcount:

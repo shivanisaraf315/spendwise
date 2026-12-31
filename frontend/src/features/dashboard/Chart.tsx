@@ -30,6 +30,7 @@ type ChartProps = {
   labels: string[]
   lines: Line[]
   type: 'bar' | 'scatter' | 'pie'
+  timeline?: { dates: string[]; events: string[][] }
   simulation?: boolean
   center?: string
   total?: string | null
@@ -57,6 +58,7 @@ export function Chart({
   total,
   center,
   simulation,
+  timeline,
 }: ChartProps) {
   const { dark } = useSession()
   const navigate = useNavigate()
@@ -65,6 +67,7 @@ export function Chart({
   const empty =
     !labels.length || !lines.some((line) => line.values.some((v) => v != null))
   const single =
+    !timeline &&
     type === 'scatter' &&
     labels.filter((_, i) => lines.some((l) => l.values[i] != null)).length === 1
   useEffect(() => {
@@ -86,7 +89,10 @@ export function Chart({
             '<br>' +
             clean(line.name) +
             ' · ' +
-            format(v, rate),
+            format(v, rate) +
+            (timeline?.events[i]?.length
+              ? '<br>' + clean(timeline.events[i].join(' · '))
+              : ''),
         )
         if (pie)
           return {
@@ -104,19 +110,28 @@ export function Chart({
         return {
           type,
           name: clean(line.name),
-          x: labels,
+          x: timeline?.dates ?? labels,
           y: numeric,
           mode: 'lines+markers',
           connectgaps: false,
           marker: {
-            color: simulation
-              ? numeric.map((v) => colors[v != null && v < 0 ? 1 : 0])
-              : line.name === 'Net expenses'
-                ? colors[1]
-                : colors[index % colors.length],
-            size: 7,
+            color: timeline
+              ? colors[index]
+              : simulation
+                ? numeric.map((v) => colors[v != null && v < 0 ? 1 : 0])
+                : line.name === 'Net expenses'
+                  ? colors[1]
+                  : colors[index % colors.length],
+            size: timeline
+              ? timeline.events.map((events) => (events.length ? 11 : 5))
+              : 7,
+            symbol: timeline
+              ? timeline.events.map((events) =>
+                  events.length ? 'diamond' : 'circle',
+                )
+              : 'circle',
           },
-          line: { width: 2.5 },
+          line: { width: 2.5, ...(timeline ? { color: colors[index] } : {}) },
           hovertext: text,
           hovertemplate: '%{hovertext}<extra></extra>',
         }
@@ -156,7 +171,8 @@ export function Chart({
             itemdoubleclick: false,
           },
           xaxis: {
-            type: 'category',
+            type: timeline ? 'date' : 'category',
+            tickformat: timeline ? '%d/%m/%y' : undefined,
             automargin: true,
             showgrid: false,
             nticks: 6,
@@ -213,7 +229,18 @@ export function Chart({
       closed = true
       dispose()
     }
-  }, [dark, single, empty, labels, lines, navigate, rate, type, simulation])
+  }, [
+    dark,
+    single,
+    empty,
+    labels,
+    lines,
+    navigate,
+    rate,
+    type,
+    simulation,
+    timeline,
+  ])
   return (
     <section className="surface chart">
       <h2>{title}</h2>
@@ -312,11 +339,13 @@ export function Chart({
                 <thead>
                   <tr>
                     <th>
-                      {simulation
-                        ? 'Scenario'
-                        : type === 'pie'
-                          ? 'Category'
-                          : 'Month'}
+                      {timeline
+                        ? 'Period ending'
+                        : simulation
+                          ? 'Scenario'
+                          : type === 'pie'
+                            ? 'Category'
+                            : 'Month'}
                     </th>
                     {lines.map((l, i) => (
                       <th key={i}>{l.name}</th>

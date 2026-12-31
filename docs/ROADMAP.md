@@ -20,9 +20,13 @@ The product batches below retain their original planning labels. Phase 2 covers 
 
 The requested implementation sequence covers F06–F09 and their manual categories, paired transfers and linked refunds. [Local and Neon verification](LEDGER.md) tracks acceptance. F15, F16, imports, planning, AI and other later work remain separate. The proposed release batches below retain their original labels and all 44 feature IDs.
 
+## Phase 5C — Financial stress testing and recovery planning
+
+[Stress testing](PHASE5C.md) covers F28 and stress variants of F29. The authenticated Decision Lab compares normal finances, shocks and adjusted plans. Recovery, protected savings, deficits and payment gaps use dated deterministic calculations. The primary visual and job-loss workflows were manually reviewed. Runway, arrears and recovery labels distinguish fully funded projections from observed shortfalls.
+
 ## Phase 5B — Intelligent Purchase Simulator
 
-[Decision Lab](PHASE5B.md) implements the purchase assessment, payment comparison and projected purchase date in F25–F27. Saving purchase variants is a subset of F29. Broader scenario analysis, F28 and Gemini remain pending. The simulator distinguishes dated liquidity from repayment sustainability and explains projected deficits, reserve requirements and goal funding in the monthly projection.
+[Decision Lab](PHASE5B.md) implements the purchase assessment, payment comparison and projected purchase date in F25–F27. Saving purchase variants is a subset of F29. Phase 5C extends this with F28 and stress comparisons. Gemini remains pending. The simulator distinguishes dated liquidity from repayment sustainability and explains projected deficits, reserve requirements and goal funding in the monthly projection.
 
 ## Phase 5A — Savings, goals, loans and emergency coverage
 
@@ -125,7 +129,7 @@ Expand planning after the core checks pass. Gate Gemini on tool authorization an
 - [ ] Create, edit and delete manual INR records without importing a file. Reconcile balances against SRS §22 fixtures. A ₹3,000 purchase plus ₹200 interest less a ₹500 linked refund yields ₹2,700 expense. Transfers, savings allocations and card repayments add no duplicate expense. Failed paired transfers roll back.
 - [x] Map generic CSV headers, preview invalid rows and duplicates, and confirm only accepted rows. Retrying confirmation creates no extra records. Cancel without ledger changes and discard raw uploads.
 - [ ] Reconcile dashboard totals with the ledger on mobile, tablet and desktop in both approved themes. Check Indian grouping, DD/MM/YYYY, keyboard navigation, chart alternatives and empty/error states.
-- [ ] Run purchase and income-loss scenarios against dated fixtures. Verify remaining balances, reserve impact and first shortfall. Block incomplete inputs and compare records before and after to prove simulations make no writes.
+- [x] Run purchase and income-loss scenarios against dated fixtures. Verify remaining balances, reserve impact and first shortfall. Block incomplete inputs and compare records before and after to prove simulations make no writes.
 - [ ] Reach a clearly labeled synthetic demo from the landing page. Verify isolation from real records and exercise core workflows with AI unavailable.
 - [x] Pass financial unit tests, PostgreSQL integration tests and end-to-end journeys. Record performance against the proposed SRS NFR-01 targets of dashboard p95 under 3 seconds at 10 concurrent users with 5,000 transactions each and 5,000 CSV rows within 60 seconds. [Measurements](PHASE4.md) separate the first request wave from warm samples. A sleeping-compute restart remains unmeasured.
 - [ ] Before real-data release, document verified retention, deletion, backup and restore behavior. Review unresolved failures and obtain release approval.

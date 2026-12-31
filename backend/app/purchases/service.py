@@ -51,9 +51,15 @@ def prepare(p, s):
     goal = next((g for g in s["goals"] if g["id"] == p.goal), None)
     if p.account and not account or p.goal and not goal:
         raise LookupError
+    return prepare_plan(p.overrides, s, account, goal)
+
+
+def prepare_plan(overrides, s, account=None, goal=None):
+    """Common read-only assumptions for Decision Lab projections."""
+    today = s["today"]
     values = s["values"].copy()
     sources = s["sources"].copy()
-    for key, value in p.overrides.model_dump(exclude_none=True).items():
+    for key, value in overrides.model_dump(exclude_none=True).items():
         if key == "liquid" and s["accounts"]:
             raise ValueError
         if key == "debt" and value < s["tracked"]:
@@ -83,11 +89,9 @@ def prepare(p, s):
         )
     cost = values["essential"] + values["debt"]
     target = values["reserve"]
-    if target is None or (
-        p.overrides.months is not None and p.overrides.reserve is None
-    ):
+    if target is None or (overrides.months is not None and overrides.reserve is None):
         target = cost * values["months"]
-    if s["fixed"] and p.overrides.reserve is None:
+    if s["fixed"] and overrides.reserve is None:
         target = max(target, s["values"]["reserve"])
     floor = max(target, s["designated"])
     linked = goal["allocated"] if goal else ZERO
@@ -121,7 +125,7 @@ def prepare(p, s):
         variable=not s["fixed"]
         and (
             values["reserve"] is None
-            or (p.overrides.months is not None and p.overrides.reserve is None)
+            or (overrides.months is not None and overrides.reserve is None)
         ),
         linked=linked,
         free=free - floor,

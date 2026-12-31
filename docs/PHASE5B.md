@@ -1,6 +1,6 @@
 # Phase 5B · Financial Decision Lab
 
-Phase 5A checkpoint `aaccde018569728bd487e61b3cc3554a034082b5`. The authenticated purchase workspace covers F25, F26, F27 and purchase-specific saved variants of F29. All 44 roadmap IDs remain. Broader scenarios, stress tests and Gemini remain outside this release.
+Phase 5A checkpoint `aaccde018569728bd487e61b3cc3554a034082b5`. The authenticated purchase workspace covers F25, F26, F27 and purchase-specific saved variants of F29. All 44 roadmap IDs remain. [Phase 5C](PHASE5C.md) extends the Decision Lab with stress testing. Both workflows share the baseline resolver, with separate scenario storage. Purchase rules are unchanged.
 
 ## Workflow and safety
 

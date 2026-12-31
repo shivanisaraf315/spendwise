@@ -2,6 +2,8 @@
 
 SpendWise is a planned personal finance platform for Indian users. It will help people track spending, understand cash flow and test how a purchase or income shock would affect their savings.
 
+**Phase 5C** adds [Financial Stress Test](http://localhost:5173/decision-lab/stress) alongside the Purchase Simulator. Combine income, expense and debt changes, test adjustments and compare funded months, gross reserve draws, goal completion dates and recovery. See the [stress engine and acceptance guide](docs/PHASE5C.md). Simulations use current records read-only. Saving a scenario writes a separate hypothetical plan.
+
 **Phase 5B** adds the [Financial Decision Lab](http://localhost:5173/decision-lab). Compare cash, EMI, down payments and waiting with current balances and explicit estimates. Review monthly deficits, protected liquidity, dated savings and separate liquidity and sustainability dates. Only explicitly saved scenarios persist. See [rules, limitations and acceptance tests](docs/PHASE5B.md).
 
 **Phase 5A planning.** Open [Savings & Goals](http://localhost:5173/savings) to allocate funds and check emergency coverage. [Loans & EMI](http://localhost:5173/loans) supports existing loan tracking, a read-only calculator and linked payments. Read [planning rules and QA](docs/PHASE5A.md) before entering data.
@@ -42,7 +44,7 @@ Open [SpendWise](http://localhost:5173/) or [service status](http://localhost:51
 For a fresh checkout copy the [backend example](backend/.env.example) and [frontend example](frontend/.env.example) to `.env` in their respective directories, edit locally and restart. Never overwrite existing credentials. Never put secrets in Vite variables. The browser receives every exposed `VITE_*` value.
 
 - `VITE_API_URL` includes `/api/v1`. Set `CORS_ORIGINS` to a JSON array of exact frontend origins. Outside development, no origins are allowed by default.
-- Set `DATABASE_URL` to the intended Neon PostgreSQL URL with TLS. From backend with the virtual environment active run `python -m alembic current`, `python -m alembic upgrade head` and `python -m alembic check`. Confirm head `0006_purchases`. This adds separate owner-scoped purchase simulations after the five Phase 5A planning tables. Apply before restarting the API.
+- Set `DATABASE_URL` to the intended Neon PostgreSQL URL with TLS. From backend with the virtual environment active run `python -m alembic current`, `python -m alembic upgrade head` and `python -m alembic check`. Confirm head `0007_stress`. Stress scenarios and purchase scenarios use separate owner-scoped tables. Apply before restarting the API.
 - If the default resolver refuses Neon lookups, set `NEON_DNS_RESOLVER` in the ignored backend environment file to a trusted DNS resolver hostname reachable over IPv4. Each new Neon connection queries that resolver for the endpoint, preserves its hostname for TLS verification and uses the configured CA bundle or certifi. Lookup failure stops the connection. Leave this optional setting empty to use normal system DNS. Restart the backend after changes and check for shell environment overrides.
 - Configure `FIREBASE_PROJECT_ID` and an absolute `GOOGLE_APPLICATION_CREDENTIALS` path outside the repository. Provide the matching Firebase public web configuration in the frontend. Enable Email/Password and Google and authorize localhost. FCM and Gemini settings remain unused.
 

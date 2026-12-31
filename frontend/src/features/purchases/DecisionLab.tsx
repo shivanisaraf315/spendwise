@@ -1,3 +1,4 @@
+import { LabNav } from '../stress/LabNav'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Calculator, ShieldCheck } from 'lucide-react'
@@ -39,7 +40,12 @@ export default function DecisionLab() {
       </p>
     )
   if (!q.data) return <p role="status">Loading your financial plan…</p>
-  return <Lab key={user!.uid} d={q.data} refresh={() => q.refetch()} />
+  return (
+    <>
+      <LabNav />
+      <Lab key={user!.uid} d={q.data} refresh={() => q.refetch()} />
+    </>
+  )
 }
 
 function Lab({

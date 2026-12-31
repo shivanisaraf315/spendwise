@@ -2,6 +2,8 @@
 
 SpendWise is a planned personal finance platform for Indian users. It will help people track spending, understand cash flow and test how a purchase or income shock would affect their savings.
 
+**Phase 7** adds [Financial outlook](http://localhost:5173/analytics/forecast) under Analytics. Compare the next one, three or six months of spending, income, closing cash and savings with scheduled bills and loan payments. Review unusual activity and inspect historical model errors in Methods. Model comparisons start after four consecutive closed months with activity. Six months enable comparison of two three-month averages. Open Calculation breakdown in Cash flow to reconcile each month. See [coverage, assumptions and verification](docs/PHASE7.md). Forecasts are read-only and use the existing schema.
+
 **Phase 6** adds [Budgets](http://localhost:5173/budgets), monthly and category limits, planned recurring payments and an in-app notification bell. See the [calculation rules, verification and review guide](docs/PHASE6.md). Alerts refresh on demand. Bills require explicit payment or linking.
 
 **Phase 5C** adds [Financial Stress Test](http://localhost:5173/decision-lab/stress) alongside the Purchase Simulator. Combine income, expense and debt changes, test adjustments and compare funded months, gross reserve draws, goal completion dates and recovery. See the [stress engine and acceptance guide](docs/PHASE5C.md). Simulations use current records read-only. Saving a scenario writes a separate hypothetical plan.
@@ -63,7 +65,7 @@ New and reset passwords use 8–128 characters with no required character types.
 - Enter transactions manually or map columns from a CSV. Review duplicates before importing.
 - Explore INR balances, income and spending on a responsive [dashboard](docs/design/SpendWise.png) in light or dark mode.
 - Test purchases and financial stress scenarios without changing actual records. Try the same workflows with isolated synthetic data.
-- Later releases cover statistical forecasts, reporting and explanations through Gemini.
+- Reporting and explanations through Gemini remain deferred.
 
 The [roadmap](docs/ROADMAP.md) covers all 44 features and the proposed MVP checks.
 

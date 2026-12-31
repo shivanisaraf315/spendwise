@@ -102,7 +102,7 @@ Expand planning after the core checks pass. Gate Gemini on tool authorization an
 
 ### Phase 6 — Budgets, recurring expenses and in-app alerts
 
-[Phase 6 implementation](PHASE6.md) brings together F19, F14, F20 and the in-app portion of F37. The tables retain the original IDs, priorities and dependencies for traceability. F38 through F41 remain deferred. The spending pace estimate is deterministic. Forecasting and detection under F30 through F34 remain outside this release.
+[Phase 6 implementation](PHASE6.md) brings together F19, F14, F20 and the in-app portion of F37. The tables retain the original IDs, priorities and dependencies for traceability. F38 through F41 remain deferred. The spending pace estimate is deterministic. Forecasting and detection under F30 through F34 were deferred to Phase 7.
 
 | ID | Feature | PRD priority | Requires |
 | --- | --- | --- | --- |
@@ -114,6 +114,8 @@ Expand planning after the core checks pass. Gate Gemini on tool authorization an
 | F41 | Power BI Dashboard | P1 | F38 |
 
 ### Phase 7 — Forecasts and notifications
+
+[Phase 7](PHASE7.md) implements F30 and F31, projected budget and cash risks (F32 and F33), anomaly review (F34) and ranked metric comparisons (F35). Forecast warnings appear under Analytics. F30 compares models from four closed months, while the six-month threshold applies to comparing two three-month averages. F31 exposes the monthly income, expense, bill and EMI breakdown alongside opening and closing cash. The Phase 6 notification centre (F37) remains dedicated to current activity and scheduled reminders. The original IDs and dependencies below are preserved. Reports, AI integration and external delivery remain deferred.
 
 | ID | Feature | PRD priority | Requires |
 | --- | --- | --- | --- |

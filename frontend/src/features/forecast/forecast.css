@@ -1,0 +1,68 @@
+.fcNav {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.fcNav button {
+  padding: 0.6rem 0.9rem;
+  border-radius: 2rem;
+  border: 1px solid var(--border);
+  font-weight: 600;
+}
+.fcNav button[aria-pressed='true'] {
+  background: #073d30;
+  color: #a3e66d;
+  border-color: #549464;
+}
+.fcSummary,
+.fcPair {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.fcSummary strong {
+  font-size: clamp(1rem, 1.6vw, 1.35rem);
+  display: block;
+  margin-top: 0.3rem;
+}
+.fc .fcContext {
+  border-left: 4px solid #65aa43;
+  line-height: 1.7;
+}
+.fcLoss {
+  color: #aa2638;
+}
+.dark .fcLoss {
+  color: #ffaaaa;
+}
+.fc details summary,
+.fc button {
+  cursor: pointer;
+}
+.fc article,
+.fc .item,
+.fc select {
+  min-width: 0;
+  max-width: 100%;
+}
+.fc article .surface {
+  margin-top: 0.85rem;
+}
+@media (min-width: 1050px) {
+  .fcSummary {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1049px) {
+  .fcPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .fc .surface {
+    padding: 0.8rem;
+  }
+  .fcNav button {
+    padding: 0.55rem 0.75rem;
+  }
+}

@@ -60,7 +60,7 @@ export function Layout() {
   const [collapsed, setCollapsed] = useState(false)
   const { dark, toggle, user, profile } = useSession()
   const {pathname} = useLocation()
-  const page = pathname === '/account/security' ? 'Account & Security' : pathname.slice(1)
+  const page = pathname === '/analytics/forecast' ? 'Forecasts' : pathname === '/account/security' ? 'Account & Security' : pathname.slice(1)
   const drawer = useRef<HTMLDialogElement>(null)
   const close = () => drawer.current?.close()
   return <div className={dark ? 'dark shell' : 'shell'}>

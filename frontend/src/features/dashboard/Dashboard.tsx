@@ -160,6 +160,7 @@ export function Dashboard({ analytics = false }: { analytics?: boolean }) {
             </p>
           )}
         </div>
+        {analytics && <Link to="/analytics/forecast" className="action">Forecasts & risks</Link>}
         <label className="period">
           <CalendarDays />
           <select

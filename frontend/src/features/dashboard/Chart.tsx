@@ -31,6 +31,7 @@ type ChartProps = {
   lines: Line[]
   type: 'bar' | 'scatter' | 'pie'
   timeline?: { dates: string[]; events: string[][] }
+  forecastAxis?: string
   simulation?: boolean
   center?: string
   total?: string | null
@@ -58,6 +59,7 @@ export function Chart({
   total,
   center,
   simulation,
+  forecastAxis,
   timeline,
 }: ChartProps) {
   const { dark } = useSession()
@@ -67,7 +69,7 @@ export function Chart({
   const empty =
     !labels.length || !lines.some((line) => line.values.some((v) => v != null))
   const single =
-    !timeline &&
+    !forecastAxis && !timeline &&
     type === 'scatter' &&
     labels.filter((_, i) => lines.some((l) => l.values[i] != null)).length === 1
   useEffect(() => {
@@ -117,7 +119,7 @@ export function Chart({
           marker: {
             color: timeline
               ? colors[index]
-              : simulation
+              : forecastAxis ? colors[index % colors.length] : simulation
                 ? numeric.map((v) => colors[v != null && v < 0 ? 1 : 0])
                 : line.name === 'Net expenses'
                   ? colors[1]
@@ -131,7 +133,7 @@ export function Chart({
                 )
               : 'circle',
           },
-          line: { width: 2.5, ...(timeline ? { color: colors[index] } : {}) },
+          line: { width: 2.5, ...(timeline || forecastAxis ? { color: colors[index % colors.length] } : {}) },
           hovertext: text,
           hovertemplate: '%{hovertext}<extra></extra>',
         }
@@ -239,6 +241,7 @@ export function Chart({
     rate,
     type,
     simulation,
+    forecastAxis,
     timeline,
   ])
   return (
@@ -329,7 +332,7 @@ export function Chart({
           <details>
             <summary>
               {simulation
-                ? 'View projected figures'
+                ? forecastAxis ? 'View data table' : 'View projected figures'
                 : center
                   ? 'View breakdown'
                   : 'View data and transactions'}
@@ -342,7 +345,7 @@ export function Chart({
                       {timeline
                         ? 'Period ending'
                         : simulation
-                          ? 'Scenario'
+                          ? forecastAxis ?? 'Scenario'
                           : type === 'pie'
                             ? 'Category'
                             : 'Month'}

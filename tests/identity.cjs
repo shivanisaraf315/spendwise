@@ -595,6 +595,35 @@ async function run(){
     await btn('Reopen').waitFor({state:'detached'})
     await page.getByRole('link',{name:'Purchase Simulator',exact:true}).click()
     await btn('Calculate impact').waitFor()
+    stage='forecast coverage'
+    await page.setViewportSize({width:1440,height:940})
+    await page.goto(base+'/analytics')
+    await page.getByRole('link',{name:'Forecasts & risks'}).click()
+    const outlook=page.locator('section.fc')
+    await outlook.locator('.main-svg').first().waitFor({timeout:25000})
+    await btn('Methods').click()
+    await outlook.getByText(/one-month checks/).first().waitFor()
+    await outlook.getByText(/Model comparisons start at four months/).waitFor()
+    await outlook.getByText(/Limited validation/).first().waitFor()
+    for(const [width,months] of [[1440,6],[768,3],[375,1]]){
+      stage='forecast layout '+width
+      await page.setViewportSize({width,height:920})
+      await page.getByLabel('Forecast horizon').selectOption(String(months))
+      await outlook.locator('.main-svg').first().waitFor({timeout:25000})
+      for(const tab of ['Outlook','Cash flow','Savings','Review','Methods']){
+        await outlook.getByRole('button',{name:new RegExp('^'+tab)}).click()
+        if(tab==='Cash flow'){
+          await outlook.getByText('Calculation breakdown').first().click()
+          await outlook.getByText('EMI principal',{exact:true}).first().waitFor()
+          await outlook.locator('details[open]').getByText('Closing liquid balance',{exact:true}).first().waitFor()
+        }
+        await page.waitForTimeout(250)
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      }
+      await switchMode.click()
+    }
+    await switchMode.click()
+    console.log('Forecasts, models, horizons, cash, savings, review, responsive layouts and themes passed')
     console.log('Starting budget workflow')
     stage='budget creation'
     await page.setViewportSize({width:1440,height:960})

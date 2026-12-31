@@ -9,8 +9,8 @@ export type Row = {
   as_of?: string
   opening?: string
   balance?: string
-  principal?:string|null
-  interest?:string|null
+  principal?: string | null
+  interest?: string | null
   amount?: string
   description?: string
   external_id?: string
@@ -51,4 +51,41 @@ export function validMoney(text: string, opening = false) {
     /^-?\d{1,14}(\.\d{1,2})?$/.test(text) &&
     (opening || (!text.startsWith('-') && /[1-9]/.test(text)))
   )
+}
+
+export function summaryHeading(
+  params: URLSearchParams,
+  data: Pick<Snapshot, 'accounts' | 'categories'>,
+) {
+  const account = params.get('account'),
+    category = params.get('category')
+  const start = params.get('start'),
+    end = params.get('end')
+  const kind = params.get('kind'),
+    q = params.get('q')
+  const labels = [
+    account
+      ? (data.accounts.find((a) => a.id === account)?.name ??
+        'Unavailable account')
+      : 'All accounts',
+    params.get('uncategorized') === 'true'
+      ? 'Uncategorized spending'
+      : category
+        ? (data.categories.find((c) => c.id === category)?.name ??
+          'Unavailable category')
+        : 'All categories',
+    start || end
+      ? (start ? displayDate(start) : 'Beginning') +
+        ' – ' +
+        (end ? displayDate(end) : 'Today')
+      : 'All dates',
+  ]
+  if (kind)
+    labels.push(
+      kind === 'spending'
+        ? 'Expenses and refunds'
+        : kind[0].toUpperCase() + kind.slice(1),
+    )
+  if (q) labels.push('Search “' + q + '”')
+  return labels.join(' · ')
 }

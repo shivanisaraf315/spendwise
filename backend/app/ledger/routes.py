@@ -93,7 +93,6 @@ def ledger(
         bank = repo.rows(accounts)
         cats = repo.rows(categories)
         entries = repo.entries()
-    balances, summary = calculate(bank, entries, start, end)
     refunded = {}
     for t in entries:
         if t.original:
@@ -126,6 +125,11 @@ def ledger(
             ]
         ).casefold()
     ]
+    # Totals cover every match. Only the selected account's transfer leg affects its cash flow.
+    balances, summary = calculate(bank, matches, account=account)
+    if len(matches) != len(entries):
+        # Closing balances still include all activity through the requested end date.
+        balances, _ = calculate(bank, entries, end=end)
     matches.sort(
         key=lambda t: (t.amount if sort in ("highest", "lowest") else t.date, t.id),
         reverse=sort in ("highest", "newest"),

@@ -23,13 +23,21 @@ All routes use the `/api/v1` prefix and the existing verified Firebase bearer to
 
 | Method and path | Contract |
 | --- | --- |
-| GET /ledger | Returns accounts with balances, categories, transactions, count and summary. Initializes default categories on first use. Supports q, account, category, kind, start, end, sort (newest, oldest, highest, lowest) and page (one-based, ten entries, UUID tie-break). Date limits are inclusive and affect all-account summaries. Other filters apply only to history. |
+| GET /ledger | Returns accounts with balances, categories, transactions, count and summary. Initializes default categories on first use. Supports q, account, category, kind, start, end, sort (newest, oldest, highest, lowest) and page (one-based, ten entries, UUID tie-break). The count and summary use all matching transactions before sorting and pagination. Date limits are inclusive. Account balances still include all activity through the end date. |
 | PUT /accounts/{uuid} | name, kind (bank, cash, wallet, credit), opening, as_of, optional currency INR |
 | PUT /categories/{uuid} | name and kind (income or expense). Built-ins are read-only. |
 | PUT /transactions/{uuid} | kind, amount, account, date, optional description, external_id and category. A transfer requires a different destination and no category. A refund requires original and the same account and category as its expense. |
 | DELETE /{resource}/{uuid} | Use accounts, categories or transactions. Archives the record. Deleted entries leave active calculations. |
 
 Supply `?revision=0` with a fresh client UUID for creation. Repeat the same request with that UUID after an uncertain outcome. A different UUID represents a separate operation. PUT edits replace fields and preserve kind. PUT edits and DELETE require the current positive revision. Successful writes return the revision. Reload /ledger for totals. Authentication failures return 401 or 403, missing owned references 404, conflicts 409, invalid inputs 422 and database unavailability 503.
+
+## Transaction filters
+
+Apply sets the account, category, transaction type, dates, search and sorting in the Transactions URL. The URL also records the selected page. Refreshing, browser navigation and chart links use the same filter state. Clear returns to all accounts, categories and dates on page one. Search text may be visible in browser history. Avoid including private search terms when sharing links.
+
+The heading describes the applied selection. The five cards cover all matching rows even when only ten appear on screen. An empty match returns five zero amounts. The Expenses and refunds option includes both kinds. Filtering to refunds alone can produce negative net expenses. Refund eligibility always uses the complete linked history.
+
+A selected account includes incoming and outgoing transfers. Only the selected liquid leg contributes to cash flow. Across all accounts, internal liquid transfers cancel. Card settlements and loan principal change liquid cash without creating expenses. A matching loan debit contributes only its interest to net expenses. Savings earmarks create no transaction rows.
 
 ## Financial conventions
 

@@ -196,6 +196,19 @@ async def test_planning_flow(isolated_db):
                 loan + f"/payments/{uuid4()}?revision=2", json=dict(debit, amount="50")
             )
         ).raise_for_status()
+        filtered = (
+            (
+                await a.get(
+                    "ledger",
+                    params={"account": bank, "kind": "spending", "q": "Loan payment"},
+                )
+            )
+            .raise_for_status()
+            .json()
+        )
+        assert filtered["count"] == 1
+        assert filtered["summary"]["expenses"] == "0.00"
+        assert filtered["summary"]["cash_flow"] == "-50.00"
         state = (await a.get("planning")).raise_for_status().json()
         assert (
             state["loans"][0]["outstanding"] == "11870.00"

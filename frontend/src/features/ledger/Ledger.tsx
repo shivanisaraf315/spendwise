@@ -8,6 +8,7 @@ import { useSession } from '../identity/Session'
 import { Editor } from './Editor'
 import {
   displayDate,
+  summaryHeading,
   inr,
   type Draft,
   type Snapshot,
@@ -18,7 +19,7 @@ import './ledger.css'
 
 export function Ledger({ accounts = false }: { accounts?: boolean }) {
   const { user } = useSession()
-  const [search] = useSearchParams()
+  const [search, setSearch] = useSearchParams()
   const [draft, edit] = useState<Draft | undefined>(() => {
     const add = search.get('add')
     if (accounts && add === 'account') return { resource: 'accounts', row: {} }
@@ -31,22 +32,34 @@ export function Ledger({ accounts = false }: { accounts?: boolean }) {
     const timer = setTimeout(() => setNotice(''), 5000)
     return () => clearTimeout(timer)
   }, [notice])
-  const [filter, setFilter] = useState(() => {
-    const params = new URLSearchParams()
+  const params = new URLSearchParams()
+  if (!accounts) {
     for (const key of [
       'account',
       'category',
       'kind',
       'start',
       'end',
+      'q',
+      'sort',
       'uncategorized',
     ]) {
       const value = search.get(key)
-      if (value && !accounts) params.set(key, value)
+      if (value && (key !== 'uncategorized' || value === 'true'))
+        params.set(key, value)
     }
-    return params.toString()
-  })
-  const [page, setPage] = useState(1)
+  }
+  const filter = params.toString()
+  const requested = Number(search.get('page'))
+  const page =
+    !accounts && Number.isSafeInteger(requested) && requested > 0
+      ? requested
+      : 1
+  function setPage(next: number) {
+    const query = new URLSearchParams(filter)
+    if (next > 1) query.set('page', String(next))
+    setSearch(query)
+  }
   const { data, isError, refetch, isFetching } = useQuery({
     queryKey: ['ledger', user?.uid, filter, page],
     queryFn: () =>
@@ -110,7 +123,7 @@ export function Ledger({ accounts = false }: { accounts?: boolean }) {
       )
     )
   }
-  const params = new URLSearchParams(filter)
+
   return (
     <section className="ledger grid gap-5">
       <div className="line">
@@ -190,19 +203,13 @@ export function Ledger({ accounts = false }: { accounts?: boolean }) {
         <>
           <div>
             <h2 className="font-semibold mb-3">
-              All accounts ·{' '}
-              {params.get('start') || params.get('end')
-                ? [
-                    params.get('start')
-                      ? displayDate(params.get('start')!)
-                      : 'Beginning',
-                    params.get('end')
-                      ? displayDate(params.get('end')!)
-                      : 'Today',
-                  ].join(' – ')
-                : 'All dates'}
+              {summaryHeading(params, data)}
             </h2>
-            <div className="grid grid-cols-2 xl:grid-cols-5 gap-3">
+            <div
+              role="group"
+              aria-label="Transaction totals"
+              className="grid grid-cols-2 xl:grid-cols-5 gap-3"
+            >
               {Object.entries(data.summary).map(([key, value]) => (
                 <div className="panel" key={key}>
                   <small className="capitalize">
@@ -236,6 +243,7 @@ export function Ledger({ accounts = false }: { accounts?: boolean }) {
             ))}
           </details>
           <form
+            key={filter}
             className="panel grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-end"
             onSubmit={(e) => {
               e.preventDefault()
@@ -248,8 +256,7 @@ export function Ledger({ accounts = false }: { accounts?: boolean }) {
               if ((query.get('start') ?? '') > (query.get('end') ?? '9999'))
                 return setNotice('End date must follow start date.')
               setNotice('')
-              setPage(1)
-              setFilter(query.toString())
+              setSearch(query)
             }}
           >
             <label>
@@ -319,8 +326,7 @@ export function Ledger({ accounts = false }: { accounts?: boolean }) {
                 type="button"
                 onClick={(event) => {
                   event.currentTarget.form?.reset()
-                  setFilter('')
-                  setPage(1)
+                  setSearch({})
                   setNotice('')
                 }}
               >

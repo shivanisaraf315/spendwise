@@ -4,6 +4,7 @@ from decimal import Decimal
 from uuid import uuid4
 
 import pytest
+import test_phase4
 from app.config import Settings
 from app.identity.authentication import Identity, authenticate
 from app.infrastructure.database import database_engine, metadata
@@ -12,6 +13,8 @@ from app.main import create_app
 from httpx import ASGITransport, AsyncClient
 from pydantic import ValidationError
 from sqlalchemy.schema import CreateSchema, DropSchema
+
+isolated_db = test_phase4.isolated
 
 
 @pytest.mark.parametrize(
@@ -152,6 +155,25 @@ async def test_ledger_postgres():
             assert data["summary"]["expenses"] == "20.25"
             assert data["summary"]["cash_flow"] == "-30.00"
             assert (await http.get("ledger?q=Trips")).json()["count"] == 2
+            selected = (
+                await http.get(
+                    "ledger",
+                    params={"account": card, "category": cat, "kind": "spending"},
+                )
+            ).json()
+            assert selected["summary"]["expenses"] == "20.25"
+            assert selected["summary"]["refunds"] == "40.00"
+            assert selected["summary"]["cash_flow"] == "0.00"
+            assert (await http.get("ledger?kind=refund")).json()["summary"][
+                "expenses"
+            ] == "-40.00"
+            purchase = (await http.get("ledger?kind=expense")).json()
+            assert purchase["summary"]["expenses"] == "60.25"
+            assert purchase["transactions"][0]["remaining"] == "20.25"
+            assert {a["id"]: a["balance"] for a in purchase["accounts"]} == {
+                bank: "70.00",
+                card: "-9.75",
+            }
             await login("two")
             assert (await snapshot())["count"] == 0
             assert await put("categories/" + cat, c, 2) == 404
@@ -198,3 +220,98 @@ async def test_ledger_postgres():
             metadata.drop_all(conn, checkfirst=False)
             conn.execute(DropSchema(schema))
         engine.dispose()
+
+
+@pytest.mark.anyio
+async def test_filtered_summary(isolated_db):
+    async with test_phase4.http(isolated_db, "filter-owner") as client:
+        (await client.post("me/sync")).raise_for_status()
+
+        async def create(resource, **body):
+            key = str(uuid4())
+            (
+                await client.put(f"{resource}/{key}?revision=0", json=body)
+            ).raise_for_status()
+            return key
+
+        async def ledger(**filters):
+            return (
+                (await client.get("ledger", params=filters)).raise_for_status().json()
+            )
+
+        bank, wallet = [
+            await create(
+                "accounts", name=name, kind="bank", opening="10000", as_of="2026-10-31"
+            )
+            for name in ("Demo Bank", "Other Bank")
+        ]
+        cat = await create("categories", name="Groceries", kind="expense")
+
+        async def post(amount, **changes):
+            return await create(
+                "transactions",
+                **(
+                    {
+                        "account": bank,
+                        "category": cat,
+                        "date": "2026-12-01",
+                        "description": "Market",
+                        "kind": "expense",
+                        "amount": amount,
+                    }
+                    | changes
+                ),
+            )
+
+        for _ in range(10):
+            await post("450.01")
+        await post("499.90", date="2026-12-30")
+        await post("10", account=wallet)
+        await post("20", category=None)
+        await post("30", date="2026-11-30")
+        await post("40", kind="income", category=None)
+        await post("50", kind="transfer", category=None, destination=wallet)
+        filters = {
+            "account": bank,
+            "category": cat,
+            "kind": "spending",
+            "start": "2026-12-01",
+            "end": "2026-12-30",
+        }
+        expected = {
+            "income": "0.00",
+            "expenses": "5000.00",
+            "refunds": "0.00",
+            "cash_flow": "-5000.00",
+            "surplus": "-5000.00",
+        }
+        first = await ledger(**filters)
+        assert first["count"] == 11 and len(first["transactions"]) == 10
+        assert first["summary"] == expected
+        for sort in ("highest", "oldest", "lowest"):
+            second = await ledger(**filters, page=2, sort=sort, q="mArKeT")
+            assert len(second["transactions"]) == 1 and second["summary"] == expected
+        empty = await ledger(**filters, q="absent")
+        assert empty["count"] == 0 and set(empty["summary"].values()) == {"0.00"}
+        assert (await ledger(uncategorized=True))["summary"]["expenses"] == "20.00"
+        assert (await ledger(account=wallet, kind="transfer"))["summary"][
+            "cash_flow"
+        ] == "50.00"
+        assert (await ledger(account=bank, kind="transfer"))["summary"][
+            "cash_flow"
+        ] == "-50.00"
+        assert (await ledger())["summary"]["cash_flow"] == "-5020.00"
+        analytics = (
+            (
+                await client.get(
+                    "analytics",
+                    params={
+                        "period": "custom",
+                        **{k: v for k, v in filters.items() if k != "kind"},
+                    },
+                )
+            )
+            .raise_for_status()
+            .json()
+        )
+        assert analytics["summary"]["expenses"] == first["summary"]["expenses"]

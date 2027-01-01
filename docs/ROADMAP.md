@@ -127,6 +127,10 @@ Expand planning after the core checks pass. Gate Gemini on tool authorization an
 | F35 | Personalized Financial Insights | P1 | F24, F33, F34 |
 | F37 | Notification Center | P1 | F20, F32, F33, F34 |
 
+### Phase 8 - Conversational financial assistant
+
+[Phase 8](PHASE8.md) implements the read-only assistant in F36 at the owner's requested checkpoint. All 26 financial tools remain available. Responses now distinguish saved goal deadlines from completion estimates and show the first missed contribution separately from funding shortfalls. The original dependency table remains above. Authenticated conversations run locally on the backend with deterministic routing and financial tools. Deterministic processing is operational. Live LLM inference is unverified. Ollama is optional and disabled by default. Gemini function selection is restricted to a separate synthetic development demo. Reports and external processing of personal data remain deferred.
+
 ## Proposed MVP acceptance checks
 
 - [ ] Register, verify, sign in, onboard and sign out with Firebase. Reject invalid tokens and deny cross-owner reads and writes. Test deletion, session revocation and prevention of writes after deletion.

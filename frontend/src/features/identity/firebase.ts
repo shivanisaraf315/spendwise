@@ -21,7 +21,7 @@ export function request(user: User, path: '/me/sync' | '/me' | '/auth/logout', d
   return authenticated<Profile | undefined>(user,path,data ? 'PUT' : path === '/me' ? 'GET' : 'POST',data)
 }
 
-export async function authenticated<T>(user: User, path: string, method: 'GET'|'PUT'|'POST'|'DELETE', data?: unknown) {
+export async function authenticated<T>(user: User, path: string, method: 'GET'|'PUT'|'POST'|'DELETE', data?: unknown, signal?:AbortSignal) {
   const endpoint = new URL(config.api + path)
   if (endpoint.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(endpoint.hostname)) {
     throw new PublicError('A secure API connection is required.')
@@ -29,9 +29,10 @@ export async function authenticated<T>(user: User, path: string, method: 'GET'|'
   const token = await user.getIdToken()
   const response = await fetch(endpoint, {
     headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-    cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(path.startsWith('/imports') ? 65000 : 20000),
+    cache: 'no-store', redirect: 'error', signal: signal ? AbortSignal.any([signal,AbortSignal.timeout(20000)]) : AbortSignal.timeout(path.startsWith('/imports') ? 65000 : 20000),
     method, body: data ? JSON.stringify(data) : undefined,
   }).catch(() => {
+    if(path.startsWith('/assistant')) throw new PublicError('Assistant connection interrupted. Please try again.')
     throw new PublicError(data ? 'Could not confirm the save. Check your connection and retry.' :
       'Cannot reach the account service. Check your connection and retry.')
   })
@@ -39,6 +40,7 @@ export async function authenticated<T>(user: User, path: string, method: 'GET'|'
     if (auth.currentUser === user) await signOut(auth)
     throw new PublicError('Your session expired. Please sign in again.')
   }
+  if(path.startsWith('/assistant') && !response.ok) throw new PublicError(response.status===409?'Conversation expired. Start a new conversation.':response.status===429?'Please wait a minute before asking again.':'Assistant unavailable. Please try again.')
   if (response.status === 403) throw new PublicError('Verify your email before continuing.')
   if(path.startsWith('/budgets')){
     if(response.status===409)throw new PublicError('Already recorded or changed. Refresh before trying again.')

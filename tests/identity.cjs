@@ -624,6 +624,41 @@ async function run(){
     }
     await switchMode.click()
     console.log('Forecasts, models, horizons, cash, savings, review, responsive layouts and themes passed')
+    stage='assistant'
+    await page.goto(base+'/assistant')
+    const chat=page.getByLabel('Ask SpendWise')
+    const askChat=async (q,result)=>{
+      await chat.fill(q)
+      await chat.press('Enter')
+      await page.locator('.reply').getByText(result).first().waitFor({timeout:25000})
+    }
+    await askChat('Calculate EMI for 5 lakhs','annual interest rate')
+    await askChat('9 percent for five years','10,379.18')
+    await askChat('Show my financial forecast','Financial outlook')
+    await page.locator('.reply summary').first().click()
+    await page.locator('.reply .main-svg').first().waitFor()
+    await askChat('How can I improve my savings based on my current expenses?',/Start with|No positive spending|no positive net expense/)
+    await askChat('Which category did I spend the most on?',/led spending|tied for first|no positive net expense/)
+    await askChat('Cash vs EMI for 50k at 8% for 12 months',/Lowest total cost|simulation needs/)
+    await askChat('Which payment option is cheaper?',/Lowest total cost|simulation needs/)
+    await page.locator('.reply').nth(6).waitFor({timeout:25000})
+    for(const width of [1440,768,375]){
+      await page.setViewportSize({width,height:920})
+      for(let theme=0;theme<2;theme++){
+        await switchMode.click()
+        await page.waitForTimeout(300)
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      }
+    }
+    await btn('Clear conversation').click()
+    assert.equal(await page.locator('.reply').count(),0)
+    await page.route('**/api/v1/assistant',r=>r.abort(),{times:1})
+    await chat.fill('Delete transactions')
+    await chat.press('Enter')
+    await btn('Retry').click()
+    await page.locator('.reply').getByText('read-only access').waitFor()
+    await btn('New conversation').click()
+    console.log('Assistant calculations, follow-up, chart, reset, safety and responsive themes passed')
     console.log('Starting budget workflow')
     stage='budget creation'
     await page.setViewportSize({width:1440,height:960})

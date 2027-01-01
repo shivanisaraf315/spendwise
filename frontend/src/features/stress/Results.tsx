@@ -351,7 +351,7 @@ export function Results({ r }: { r: Report }) {
               <b>{g.name}</b> {g.released ? ' · funds released' : ''}
               {g.paused ? ' · paused' : ''}
               <br />
-              Planned {when(g.expected)} · Projected {when(g.projected)}
+              Target {when(g.deadline ?? null)} / At planned rate {when(g.expected)} · Projected {when(g.projected)}
             </p>
           ))}
           {!p.goals.length && <p>No projected delays.</p>}

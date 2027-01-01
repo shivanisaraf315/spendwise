@@ -4,6 +4,7 @@ from typing import Annotated
 
 import firebase_admin
 from app.analytics.routes import router as analytics_router
+from app.assistant.routes import router as assistant_router
 from app.budgets.routes import router as budget_router
 from app.config import Settings
 from app.forecast.routes import router as forecast_router
@@ -47,6 +48,7 @@ def error(code: int, message: str) -> JSONResponse:
 def create_app(settings: Settings) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI):
+        application.state.ollama_model = settings.ollama_model
         application.state.engine = database_engine(settings)
         if application.state.engine is not None:
             application.state.engine.update_execution_options(schema_translate_map={None: "public"})
@@ -91,6 +93,7 @@ def create_app(settings: Settings) -> FastAPI:
     api.include_router(stress_router)
     api.include_router(budget_router)
     api.include_router(forecast_router)
+    api.include_router(assistant_router)
     return api
 
 

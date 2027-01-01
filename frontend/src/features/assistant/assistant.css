@@ -1,0 +1,154 @@
+.assistant {
+  max-width: 58rem;
+  margin: auto;
+  grid-template-rows: auto minmax(12rem, 1fr) auto;
+  height: max(32rem, calc(100dvh - 9rem));
+}
+.assistant .dialogue {
+  position: relative;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  padding: 0.25rem;
+}
+.assistant button,
+.assistant .reply header strong,
+.assistant .follow,
+.assistant .compose {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.assistant button,
+.assistant summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.assistant button {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 1.2rem;
+  background: var(--card);
+  text-align: left;
+}
+.assistant button:hover,
+.assistant .figures > div {
+  background: var(--secondary);
+}
+.assistant button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.assistant .availability,
+.assistant .welcome svg,
+.assistant .reply header strong {
+  color: var(--highlight);
+}
+.assistant .welcome {
+  padding: clamp(1rem, 4vw, 2.4rem);
+}
+.assistant .welcome h2 {
+  font-size: 1.35rem;
+  margin-top: 1rem;
+}
+.assistant .prompts,
+.assistant .figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+.assistant .prompts button {
+  border-radius: 0.8rem;
+  padding: 0.9rem;
+}
+.assistant .question {
+  white-space: pre-wrap;
+  background: #073d30;
+  color: white;
+  width: fit-content;
+  max-width: 90%;
+  margin: 1rem 0 0.8rem auto;
+  padding: 0.8rem 1rem;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+}
+.assistant .reply {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.assistant .reply .figures {
+  margin: 0;
+}
+.assistant .figures > div {
+  border-radius: 0.8rem;
+  padding: 0.85rem;
+}
+.assistant .figures strong,
+.assistant .reply small {
+  display: block;
+}
+.assistant .figures strong {
+  font-size: 1.1rem;
+}
+.assistant progress {
+  accent-color: var(--highlight);
+  width: 100%;
+}
+.assistant table {
+  width: 100%;
+  table-layout: fixed;
+  text-align: left;
+}
+.assistant :is(th, td) {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.assistant td {
+  text-align: right;
+}
+.assistant .compose textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem;
+  resize: vertical;
+  max-height: 7rem;
+}
+.assistant .compose button {
+  background: #a3e66d;
+  color: #073d30;
+}
+.assistant .follow {
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+}
+.assistant footer button,
+.assistant .reply header button {
+  font-size: 0.8rem;
+  border: none;
+  padding: 0.3rem;
+}
+@media (max-width: 600px) {
+  .assistant .methods {
+    font-size: 0.76rem;
+  }
+  .assistant .methods :is(th, td) {
+    padding: 0.35rem 0.18rem;
+  }
+  .assistant form.surface {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+  }
+  .assistant {
+    height: max(32rem, calc(100dvh - 7rem));
+  }
+  .assistant .dialogue {
+    max-height: 55dvh;
+  }
+  .assistant .surface {
+    padding: 0.7rem;
+  }
+  .assistant .follow button {
+    padding: 0.35rem 0.55rem;
+  }
+}

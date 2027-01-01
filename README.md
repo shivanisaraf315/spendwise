@@ -2,6 +2,8 @@
 
 SpendWise is a planned personal finance platform for Indian users. It will help people track spending, understand cash flow and test how a purchase or income shock would affect their savings.
 
+**Phase 8** adds the [AI Assistant](http://localhost:5173/assistant). Ask about spending, compare months or model a purchase using your own records. The assistant uses local English rules and 26 read-only tools. No model or API key is needed. Conversation history is temporary. Open Calculations and assumptions to inspect how a response was derived. Stress answers separate spending runway, essential costs, protected allocations and future contributions. Deterministic processing is operational. Optional local Ollama inference and the synthetic-only Gemini demo have been tested with mocks only. See [questions, privacy, limitations and tests](docs/PHASE8.md).
+
 **Phase 7** adds [Financial outlook](http://localhost:5173/analytics/forecast) under Analytics. Compare the next one, three or six months of spending, income, closing cash and savings with scheduled bills and loan payments. Review unusual activity and inspect historical model errors in Methods. Model comparisons start after four consecutive closed months with activity. Six months enable comparison of two three-month averages. Open Calculation breakdown in Cash flow to reconcile each month. See [coverage, assumptions and verification](docs/PHASE7.md). Forecasts are read-only and use the existing schema.
 
 **Phase 6** adds [Budgets](http://localhost:5173/budgets), monthly and category limits, planned recurring payments and an in-app notification bell. See the [calculation rules, verification and review guide](docs/PHASE6.md). Alerts refresh on demand. Bills require explicit payment or linking.
@@ -50,7 +52,7 @@ For a fresh checkout copy the [backend example](backend/.env.example) and [front
 - `VITE_API_URL` includes `/api/v1`. Set `CORS_ORIGINS` to a JSON array of exact frontend origins. Outside development, no origins are allowed by default.
 - Set `DATABASE_URL` to the intended Neon PostgreSQL URL with TLS. From backend with the virtual environment active run `python -m alembic current`, `python -m alembic upgrade head` and `python -m alembic check`. Confirm head `0008_budgets`. Stress scenarios and purchase scenarios use separate owner-scoped tables. Apply before restarting the API.
 - If the default resolver refuses Neon lookups, set `NEON_DNS_RESOLVER` in the ignored backend environment file to a trusted DNS resolver hostname reachable over IPv4. Each new Neon connection queries that resolver for the endpoint, preserves its hostname for TLS verification and uses the configured CA bundle or certifi. Lookup failure stops the connection. Leave this optional setting empty to use normal system DNS. Restart the backend after changes and check for shell environment overrides.
-- Configure `FIREBASE_PROJECT_ID` and an absolute `GOOGLE_APPLICATION_CREDENTIALS` path outside the repository. Provide the matching Firebase public web configuration in the frontend. Enable Email/Password and Google and authorize localhost. FCM and Gemini settings remain unused.
+- Configure `FIREBASE_PROJECT_ID` and an absolute `GOOGLE_APPLICATION_CREDENTIALS` path outside the repository. Provide the matching Firebase public web configuration in the frontend. Enable Email/Password and Google and authorize localhost. FCM remains unused. Leave the optional synthetic Gemini demo disabled for normal use.
 
 ### Verification
 
@@ -65,7 +67,7 @@ New and reset passwords use 8–128 characters with no required character types.
 - Enter transactions manually or map columns from a CSV. Review duplicates before importing.
 - Explore INR balances, income and spending on a responsive [dashboard](docs/design/SpendWise.png) in light or dark mode.
 - Test purchases and financial stress scenarios without changing actual records. Try the same workflows with isolated synthetic data.
-- Reporting and explanations through Gemini remain deferred.
+- Reports and external AI processing of real accounts remain deferred.
 
 The [roadmap](docs/ROADMAP.md) covers all 44 features and the proposed MVP checks.
 
@@ -79,7 +81,7 @@ The feature-based web client calls REST endpoints under `/api/v1`. The backend i
 | API and data | Python 3.13, FastAPI, Pydantic, SQLAlchemy, PostgreSQL, Alembic |
 | Identity and messaging | Firebase Authentication and Firebase Cloud Messaging |
 | Analysis | Pandas, NumPy, Scikit-learn, Statsmodels and separate Power BI reporting |
-| Assistant | Gemini API with validated backend functions and deterministic financial calculations |
+| Assistant | Local routing with validated backend functions and deterministic financial calculations. Gemini is limited to an isolated synthetic demo. |
 | Verification | Pytest, Postman, Selenium and GitHub Actions |
 | Hosting targets | Vercel for web, Render for API and Neon for PostgreSQL, conditional on free-tier availability |
 

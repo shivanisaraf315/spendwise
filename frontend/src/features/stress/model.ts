@@ -120,6 +120,7 @@ export type Plan = {
   milestones: Record<keyof typeof steps, string | null>
   goals: {
     name: string
+    deadline?: string | null
     expected: string | null
     projected: string | null
     paused: boolean

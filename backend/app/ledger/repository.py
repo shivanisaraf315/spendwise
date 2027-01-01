@@ -13,16 +13,16 @@ from .tables import accounts, categories, transactions
 
 
 class Ledger:
-    def __init__(self, conn, uid):
+    def __init__(self, conn, uid, *, read_only=False):
         self.conn = conn
         self.uid = uid
         # Serialize checks and mutations for one owner, including concurrent partial refunds.
-        self.timezone = conn.scalar(
+        scope = (
             sa.select(profiles.c.timezone)
             .join(users, users.c.uid == profiles.c.uid)
             .where(users.c.uid == uid, users.c.verified)
-            .with_for_update(of=users)
         )
+        self.timezone = conn.scalar(scope if read_only else scope.with_for_update(of=users))
         if not self.timezone:
             raise HTTPException(403)
 
@@ -187,13 +187,16 @@ class Ledger:
 
 
 @contextmanager
-def repository(request, owner):
+def repository(request, owner, *, read_only=False):
     engine = request.app.state.engine
     if engine is None:
         raise HTTPException(503)
     try:
         with engine.begin() as conn:
-            yield Ledger(conn, owner.uid)
+            if read_only:
+                conn.exec_driver_sql("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+                conn.exec_driver_sql("SET LOCAL statement_timeout = '5s'")
+            yield Ledger(conn, owner.uid, read_only=read_only)
     except IntegrityError as exc:
         raise HTTPException(409) from exc
     except SQLAlchemyError as exc:

@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     neon_dns_resolver: str | None = None
     firebase_project_id: str | None = None
     google_application_credentials: SecretStr | None = None
+    ollama_model: Literal["qwen2.5:0.5b", "qwen2.5:1.5b"] | None = None
+    gemini_synthetic_demo: bool = False
     gemini_api_key: SecretStr | None = None
 
     @property

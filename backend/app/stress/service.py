@@ -85,6 +85,7 @@ def simulate(s, c, events, horizon, a, buffer):
     funds = Funds(free, reserve)
     debt_gap = essential_gap = breach = None
     affected = set()
+    first_missed = {}
     completion = {
         g["id"]: today for g in groups if not g["gap"] and g["id"] not in a.release
     }
@@ -160,6 +161,7 @@ def simulate(s, c, events, horizon, a, buffer):
                 contributed += add
             if held[key] < due:
                 affected.add(key)
+                first_missed.setdefault(key, (begin, date))
                 behind += due - held[key]
             if held[key] >= target and key not in completion:
                 completion[key] = shift(today, i + 1)
@@ -222,7 +224,9 @@ def simulate(s, c, events, horizon, a, buffer):
     goals = [
         {
             "name": g["name"],
-            "expected": today
+            "deadline": g.get("deadline"),
+            "first_missed": first_missed.get(g["id"]),
+            "expected": g["eta"] if "eta" in g else today
             if not g["gap"]
             else next(
                 (

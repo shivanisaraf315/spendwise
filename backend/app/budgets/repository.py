@@ -102,8 +102,8 @@ def suggestions(stored, entries, definitions, linked):
                 break
 
 
-def workspace(repo, month, compact=False):
-    if not compact:
+def workspace(repo, month, compact=False, *, read_only=False):
+    if not compact and not read_only:
         repo.defaults()
     has_plans = repo.conn.scalar(
         select(
@@ -197,8 +197,8 @@ def workspace(repo, month, compact=False):
         )
 
     live = compute(current)
-    stored = owned(repo, alerts)
-    notices = reconcile(repo, risks(live, settings, plans, schedules), stored)
+    stored = [] if read_only else owned(repo, alerts)
+    notices = [] if read_only else reconcile(repo, risks(live, settings, plans, schedules), stored)
     result = {
         "today": today,
         "report": live if current == month else compute(month),

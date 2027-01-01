@@ -42,7 +42,7 @@ def daily_activity(repo, start, end, account, category):
     return repo.conn.execute(query).all()
 
 
-def aggregates(repo, start, end, previous, account, category):
+def aggregates(repo, start, end, previous, account, category, *, include_recent=True):
     """Keep each group on one side of both account cutoffs and each period boundary."""
     entries = financial_entries()
     t = entries.c
@@ -80,6 +80,8 @@ def aggregates(repo, start, end, previous, account, category):
         )
     )
     groups = repo.conn.execute(query).all()
+    if not include_recent:
+        return groups, []
     if category:
         eligible.append(t.category == category)
     recent = (

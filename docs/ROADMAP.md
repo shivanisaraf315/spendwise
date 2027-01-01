@@ -129,6 +129,8 @@ Expand planning after the core checks pass. Gate Gemini on tool authorization an
 
 ### Phase 8 - Conversational financial assistant
 
+[Phase 9](PHASE9.md) implements F38 monthly and custom reports, F39 calendar-aware comparisons with percentage-point changes and F40 authenticated A4 PDF and analysis-ready CSV exports. Summary reports reconcile economic and liquid movements. F41 Power BI remains separate.
+
 [Phase 8](PHASE8.md) implements the read-only assistant in F36 at the owner's requested checkpoint. All 26 financial tools remain available. Responses now distinguish saved goal deadlines from completion estimates and show the first missed contribution separately from funding shortfalls. The original dependency table remains above. Authenticated conversations run locally on the backend with deterministic routing and financial tools. Deterministic processing is operational. Live LLM inference is unverified. Ollama is optional and disabled by default. Gemini function selection is restricted to a separate synthetic development demo. Reports and external processing of personal data remain deferred.
 
 ## Proposed MVP acceptance checks

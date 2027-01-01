@@ -16,8 +16,6 @@ const available = [
   ['Budgets', ChartPie],
   ['Transactions', ArrowLeftRight], ['Accounts', Wallet], ['Analytics', ChartNoAxesCombined], ['AI Assistant', Sparkles],
   ['Savings & Goals', PiggyBank], ['Loans & EMI', Landmark], ['Financial Decision Lab', FlaskConical],
-] as const
-const future = [
   ['Reports', Files],
 ] as const
 
@@ -40,8 +38,8 @@ function Sidebar({ action, close }: { action: ReactNode, close?: () => void }) {
         <NavLink key={name} to={name==='AI Assistant'?'/assistant':name==='Financial Decision Lab'?'/decision-lab':name==='Savings & Goals'?'/savings':name==='Loans & EMI'?'/loans':'/'+name.toLowerCase()} onClick={close} title={name} aria-label={name}>
           <Icon/><span className="label">{name}</span>
         </NavLink>)}
-      <div className="label eyebrow mx-3 mt-7 mb-3">Coming soon</div>
-      {(profile?.completed ? future : [...available,...future]).map(([name, Icon]) =>
+      {!profile?.completed && <div className="label eyebrow mx-3 mt-7 mb-3">Coming soon</div>}
+      {(profile?.completed ? [] : available).map(([name, Icon]) =>
         <button key={name} disabled title={name + ' · Coming soon'} aria-label={name + ' unavailable'}>
           <Icon /><span className="label">{name}</span>
         </button>)}

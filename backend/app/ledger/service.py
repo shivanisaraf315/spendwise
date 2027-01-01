@@ -86,6 +86,11 @@ def net_expenses(expenses, refunds):
     return expenses - refunds
 
 
+def movements(t):
+    change = t.amount if t.kind in ("income", "refund") else -t.amount
+    return ((t.account, change), (t.destination, -change))
+
+
 def calculate(accounts, entries, start=None, end=None, *, account=None, category=None):
     totals = dict.fromkeys(
         ["income", "expenses", "refunds", "cash_flow"], Decimal("0.00")
@@ -102,14 +107,24 @@ def calculate(accounts, entries, start=None, end=None, *, account=None, category
                 t.kind
             ]
             totals[key] += t.amount - (getattr(t, "principal", None) or 0)
-        change = t.amount if t.kind in ("income", "refund") else -t.amount
-        for key, delta in [(t.account, change), (t.destination, -change)]:
+        for key, delta in movements(t):
             if key is None:
                 continue
             a = accounts[key]
             if t.date > a.as_of:
                 balances[key] += -delta if a.kind == "credit" else delta
-            if period and a.kind != "credit" and (not account or key == account):
+            if (
+                period
+                and a.kind != "credit"
+                and (
+                    not account
+                    or (
+                        key in account
+                        if isinstance(account, frozenset)
+                        else key == account
+                    )
+                )
+            ):
                 totals["cash_flow"] += delta
     totals["expenses"] = net_expenses(totals["expenses"], totals["refunds"])
     totals["surplus"] = totals["income"] - totals["expenses"]

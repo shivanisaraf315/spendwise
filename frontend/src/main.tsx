@@ -13,6 +13,7 @@ import '@fontsource-variable/inter/index.css'
 import './styles.css'
 
 const client = new QueryClient()
+const Reports = lazy(()=>import('./features/reports/Reports'))
 const Assistant = lazy(()=>import('./features/assistant/Assistant'))
 const Forecast = lazy(()=>import('./features/forecast/Forecast'))
 const Budgets = lazy(()=>import('./features/budgets/Budgets'))
@@ -56,6 +57,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/transactions" element={<LedgerPage key="transactions" />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/analytics/forecast" element={<Suspense fallback={<p role="status">Loading forecasts...</p>}><Forecast/></Suspense>}/>
+            <Route path="/reports" element={<Suspense fallback={<p role="status">Loading reports...</p>}><Reports/></Suspense>}/>
             <Route path="/assistant" element={<Suspense fallback={<p role="status">Loading assistant...</p>}><Assistant/></Suspense>}/>
             <Route path="/analytics" element={<Dashboard key="analytics" analytics />} />
             <Route path="/imports" element={<Suspense fallback={<p role="status">Loading import…</p>}><ImportPage /></Suspense>} />

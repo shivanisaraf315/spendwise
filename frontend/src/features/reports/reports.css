@@ -1,0 +1,135 @@
+.reports p,
+.reports small,
+.reports [role='status'] {
+  color: var(--muted-foreground);
+  margin: 0.4rem 0;
+  line-height: 1.6;
+}
+.reports fieldset,
+.reports label,
+.reports details {
+  min-width: 0;
+}
+.report-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.8rem;
+  margin: 0.8rem 0;
+  align-items: center;
+}
+.reports :is(select, input[type='date'], button, .report-fields details) {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  color: inherit;
+}
+.reports :is(select, input[type='date']) {
+  display: block;
+  margin-top: 0.35rem;
+  width: 100%;
+  min-width: 0;
+  font-weight: 400;
+}
+.reports :is(button, summary, label, legend) {
+  font-weight: 600;
+  cursor: pointer;
+}
+.reports button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  justify-content: center;
+}
+.reports button:hover,
+.reports article {
+  background: var(--secondary);
+}
+.reports button.generate {
+  color: #073d30;
+  background: #a3e66d;
+  border-color: #a3e66d;
+}
+.reports button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.reports input[type='checkbox'] {
+  margin-right: 0.5rem;
+  accent-color: var(--highlight);
+}
+.choices {
+  max-height: 14rem;
+  overflow: auto;
+  padding: 0.4rem;
+}
+.choices label {
+  display: block;
+  margin: 0.6rem 0;
+}
+.report-empty {
+  text-align: center;
+  color: var(--muted-foreground);
+}
+.report-empty svg {
+  margin: 1rem auto;
+  color: var(--highlight);
+}
+.reports article {
+  padding: 0.85rem;
+  border-radius: 0.8rem;
+}
+.reports article strong {
+  display: block;
+  font-size: 1.2rem;
+  letter-spacing: -0.03em;
+}
+.report-scroll {
+  overflow: auto;
+  max-height: 32rem;
+}
+.report-scroll table {
+  width: 100%;
+  text-align: left;
+  font-size: 0.82rem;
+}
+.report-scroll :is(th, td) {
+  padding: 0.65rem;
+  min-width: 7rem;
+  border-bottom: 1px solid var(--border);
+  white-space: pre-line;
+}
+.report-scroll th {
+  position: sticky;
+  top: 0;
+  background: var(--secondary);
+}
+.report-scroll .amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .reports .item,
+  .reports button {
+    width: 100%;
+  }
+  .reports article strong {
+    font-size: 1rem;
+  }
+  .reports section .report-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.reports label:has(input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.reports label input[type='checkbox'] {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  margin: 0;
+}

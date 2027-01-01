@@ -16,6 +16,7 @@ from app.infrastructure.database import database_engine
 from app.ledger.routes import router as ledger_router
 from app.planning.routes import router as planning_router
 from app.purchases.routes import router as purchase_router
+from app.reports.routes import router as reports_router
 from app.stress.routes import router as stress_router
 from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -69,7 +70,7 @@ def create_app(settings: Settings) -> FastAPI:
     async def guard(request: Request, call_next):
         try:
             response = await call_next(request)
-            response.headers["Cache-Control"] = "no-store"
+            response.headers["Cache-Control"] = "private, no-store" if request.url.path.startswith("/api/v1/reports") else "no-store"
             return response
         except Exception:  # noqa: BLE001 - last boundary for unexpected errors, never log payloads
             log.error("Unhandled request failure")
@@ -93,6 +94,7 @@ def create_app(settings: Settings) -> FastAPI:
     api.include_router(stress_router)
     api.include_router(budget_router)
     api.include_router(forecast_router)
+    api.include_router(reports_router)
     api.include_router(assistant_router)
     return api
 

@@ -27,11 +27,13 @@ export async function authenticated<T>(user: User, path: string, method: 'GET'|'
     throw new PublicError('A secure API connection is required.')
   }
   const token = await user.getIdToken()
+  const report=path.startsWith('/reports/')
   const response = await fetch(endpoint, {
     headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-    cache: 'no-store', redirect: 'error', signal: signal ? AbortSignal.any([signal,AbortSignal.timeout(20000)]) : AbortSignal.timeout(path.startsWith('/imports') ? 65000 : 20000),
+    cache: 'no-store', redirect: 'error', signal: signal ? AbortSignal.any([signal,AbortSignal.timeout(report?90000:20000)]) : AbortSignal.timeout(path.startsWith('/imports') ? 65000 : 20000),
     method, body: data ? JSON.stringify(data) : undefined,
   }).catch(() => {
+    if(report)throw new PublicError('Report request interrupted. Try again or narrow the period.')
     if(path.startsWith('/assistant')) throw new PublicError('Assistant connection interrupted. Please try again.')
     throw new PublicError(data ? 'Could not confirm the save. Check your connection and retry.' :
       'Cannot reach the account service. Check your connection and retry.')
@@ -40,6 +42,8 @@ export async function authenticated<T>(user: User, path: string, method: 'GET'|'
     if (auth.currentUser === user) await signOut(auth)
     throw new PublicError('Your session expired. Please sign in again.')
   }
+  if(report && !response.ok)throw new PublicError(response.status===409?'Records changed. Generate a fresh preview.':response.status===413?'Reports support 25,000 active transactions per user and 30,000 output rows. Reduce sections or dates for large outputs. Above the account limit, contact support. No records were exported.':response.status===429?'Reports are busy. Please try again shortly.':response.status===422?'Check the report dates, filters and section choices.':'Unable to generate a report. Please try again.')
+  if(report && ['/reports/pdf','/reports/csv'].includes(path))return await response.blob() as T
   if(path.startsWith('/assistant') && !response.ok) throw new PublicError(response.status===409?'Conversation expired. Start a new conversation.':response.status===429?'Please wait a minute before asking again.':'Assistant unavailable. Please try again.')
   if (response.status === 403) throw new PublicError('Verify your email before continuing.')
   if(path.startsWith('/budgets')){

@@ -659,6 +659,44 @@ async function run(){
     await page.locator('.reply').getByText('read-only access').waitFor()
     await btn('New conversation').click()
     console.log('Assistant calculations, follow-up, chart, reset, safety and responsive themes passed')
+    stage='Reports'
+    await page.setViewportSize({width:1440,height:960})
+    await page.goto(base+'/reports')
+    await btn('Generate report').waitFor()
+    if((await switchMode.getAttribute('aria-label')).includes('Use light'))await switchMode.click()
+    const captureReport=async name=>{
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name)
+      if(process.env.CAPTURE_REPORTS)await page.screenshot({path:'../output/screenshots/'+name+'.png',fullPage:true})
+    }
+    await captureReport('workspace')
+    await page.locator('.reports select[name=period]').selectOption('twelve')
+    await btn('Generate report').click()
+    await btn('Download PDF').waitFor({timeout:40000})
+    await captureReport('desktop-preview')
+    await switchMode.click()
+    await captureReport('dark')
+    for(const width of [768,375]){
+      await page.setViewportSize({width,height:812})
+      await captureReport(width===375?'mobile':'tablet')
+    }
+    await page.setViewportSize({width:1440,height:960})
+    await switchMode.click()
+    for(const format of ['pdf','csv']){
+      if(format==='csv'){
+        await page.locator('.reports select[name=type]').selectOption('statement')
+        assert.equal(await btn('Download PDF').count(),0)
+        await page.locator('.reports select[name=kind]').selectOption('expense')
+        await btn('Generate report').click()
+      }
+      const [file]=await Promise.all([page.waitForEvent('download',{timeout:60000}),btn(format==='pdf'?'Download PDF':'Export CSV').click({timeout:40000})])
+      const bytes=require('node:fs').readFileSync(await file.path())
+      assert(file.suggestedFilename().endsWith('.'+format))
+      assert(format==='pdf'?bytes.toString('ascii',0,4)==='%PDF':bytes.includes('Amount INR')&&bytes.includes(',expense,'))
+      await file.delete()
+    }
+    await btn('Reset filters').click()
+    assert.equal(await btn('Export CSV').count(),0)
+    console.log('Report preview, downloads, filters, responsive themes passed')
     console.log('Starting budget workflow')
     stage='budget creation'
     await page.setViewportSize({width:1440,height:960})

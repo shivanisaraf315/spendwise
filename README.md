@@ -2,6 +2,8 @@
 
 SpendWise is a planned personal finance platform for Indian users. It will help people track spending, understand cash flow and test how a purchase or income shock would affect their savings.
 
+**Phase 9** adds [Reports](http://localhost:5173/reports). Compare complete calendar periods, reconcile surplus with cash movements and combine sections. Save an A4 PDF or a UTF-8 CSV. Transaction statements use a single header and one row per posting. See the Phase 9 security note before deployment. Reinstall backend requirements in the project virtual environment before restarting the API. No migration is needed. See [scope, privacy, benchmarks and acceptance](docs/PHASE9.md).
+
 **Phase 8** adds the [AI Assistant](http://localhost:5173/assistant). Ask about spending, compare months or model a purchase using your own records. The assistant uses local English rules and 26 read-only tools. No model or API key is needed. Conversation history is temporary. Open Calculations and assumptions to inspect how a response was derived. Stress answers separate spending runway, essential costs, protected allocations and future contributions. Deterministic processing is operational. Optional local Ollama inference and the synthetic-only Gemini demo have been tested with mocks only. See [questions, privacy, limitations and tests](docs/PHASE8.md).
 
 **Phase 7** adds [Financial outlook](http://localhost:5173/analytics/forecast) under Analytics. Compare the next one, three or six months of spending, income, closing cash and savings with scheduled bills and loan payments. Review unusual activity and inspect historical model errors in Methods. Model comparisons start after four consecutive closed months with activity. Six months enable comparison of two three-month averages. Open Calculation breakdown in Cash flow to reconcile each month. See [coverage, assumptions and verification](docs/PHASE7.md). Forecasts are read-only and use the existing schema.
@@ -67,7 +69,7 @@ New and reset passwords use 8–128 characters with no required character types.
 - Enter transactions manually or map columns from a CSV. Review duplicates before importing.
 - Explore INR balances, income and spending on a responsive [dashboard](docs/design/SpendWise.png) in light or dark mode.
 - Test purchases and financial stress scenarios without changing actual records. Try the same workflows with isolated synthetic data.
-- Reports and external AI processing of real accounts remain deferred.
+- External AI processing of real accounts remains deferred.
 
 The [roadmap](docs/ROADMAP.md) covers all 44 features and the proposed MVP checks.
 
